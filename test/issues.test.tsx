@@ -105,3 +105,29 @@ describe('toolbar interaction fixes', () => {
     expect(ref.current?.getEditor().root.textContent).toContain('a.pdf');
   });
 });
+
+describe('third-party license notice', () => {
+  it('ships the BSD-3-Clause notice for Quill and includes it in the package files', () => {
+    const root = process.cwd();
+    const notice = readFileSync(join(root, 'THIRD_PARTY_LICENSES.md'), 'utf8');
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    const quillLicense = readFileSync(join(root, 'node_modules/quill/LICENSE'), 'utf8');
+
+    expect(notice).toContain('BSD-3-Clause');
+    expect(notice).toContain('Copyright (c) 2014, Jason Chen');
+    expect(notice).toContain('Copyright (c) 2013, salesforce.com');
+    expect(notice).toContain('Neither the name of the copyright holder nor the names of its');
+    expect(notice).toContain(quillLicense.trim());
+    expect(pkg.files).toContain('THIRD_PARTY_LICENSES.md');
+  });
+
+  it('ships the MIT notice for the bundled @floating-ui packages', () => {
+    const root = process.cwd();
+    const notice = readFileSync(join(root, 'THIRD_PARTY_LICENSES.md'), 'utf8');
+    const floatingLicense = readFileSync(join(root, 'node_modules/@floating-ui/react/LICENSE'), 'utf8');
+
+    expect(notice).toContain('@floating-ui/react');
+    expect(notice).toContain('@floating-ui/dom');
+    expect(notice).toContain(floatingLicense.trim());
+  });
+});

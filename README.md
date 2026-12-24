@@ -74,4 +74,9 @@ demo/                       Vite 交互演示页
 ## 实现说明
 
 - Quill 工具栏通过 DOM 类名（`ql-*`）与 `handlers` 连接；颜色、字号、表情与自定义插入值直接调用 Quill API，减少 DOM 副作用。
+- 内置表情采用原生 Unicode 字符（165 条中文别名映射，随包内置，零外部图片请求、零运行时依赖），以纯文本形式写入 Delta/HTML，可直接存储到后端。加载含 `img.portrait_icon` / `span.portrait_icon` 的 HTML 时会自动解析为纯 Unicode 文本；自定义图片表情可通过 `customEmoji` 传入图片 URL。
 - 样式类名前缀统一为 `rich-editor`，可通过 `prefixCls` 附加自定义类名。
+
+## 许可
+
+本项目采用 [MIT](./LICENSE) 许可。第三方依赖的许可声明（含 Quill 1.3.7 的 BSD-3-Clause 全文）见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
