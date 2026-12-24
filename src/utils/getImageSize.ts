@@ -1,0 +1,9 @@
+/** Reads the natural dimensions of an image URL. */
+export function getImageSize(
+  url: string,
+  callback: (width: number, height: number) => void,
+): void {
+  const image = document.createElement('img');
+  image.onload = () => callback(image.naturalWidth || image.width, image.naturalHeight || image.height);
+  image.src = url;
+}

@@ -1,0 +1,116 @@
+import { useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import RichEditor, { enUS, zhCN } from '../src';
+import type { RichEditorRef } from '../src';
+import '../src/styles/index.css';
+import './demo.css';
+
+const INITIAL_CONTENT = `
+  <p>这是一段可编辑的示例内容，支持 <strong>加粗</strong>、<em>斜体</em>、<u>下划线</u>、<a href="https://quilljs.com">超链接</a> 与字体颜色。</p>
+  <p>试试工具栏中的字号、表情、图片与格式刷，或把文件直接拖进编辑区。</p>
+`;
+
+function Demo() {
+  const editorRef = useRef<RichEditorRef>(null);
+  const [html, setHtml] = useState(INITIAL_CONTENT);
+  const [locale, setLocale] = useState<'zh_CN' | 'en_US'>('zh_CN');
+  const [readOnly, setReadOnly] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [resizable, setResizable] = useState(false);
+  const [pastePlainText, setPastePlainText] = useState(false);
+
+  return (
+    <div className="demo-page">
+      <header className="demo-header">
+        <div className="demo-wrap demo-header-inner">
+          <div className="demo-brand">
+            <span className="demo-brand-mark" aria-hidden="true">R</span>
+            <span>rich-editor</span>
+            <span className="demo-version">Quill 1.3.7</span>
+          </div>
+          <nav className="demo-nav" aria-label="demo controls">
+            <label>
+              <input
+                type="checkbox"
+                checked={readOnly}
+                onChange={(e) => setReadOnly(e.target.checked)}
+              />
+              只读
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={resizable}
+                onChange={(e) => setResizable(e.target.checked)}
+              />
+              可缩放
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={pastePlainText}
+                onChange={(e) => setPastePlainText(e.target.checked)}
+              />
+              纯文本粘贴
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={loading}
+                onChange={(e) => setLoading(e.target.checked)}
+              />
+              加载态
+            </label>
+            <select value={locale} onChange={(e) => setLocale(e.target.value as 'zh_CN' | 'en_US')}>
+              <option value="zh_CN">简体中文</option>
+              <option value="en_US">English</option>
+            </select>
+          </nav>
+        </div>
+      </header>
+
+      <main className="demo-wrap demo-main">
+        <div className="demo-intro">
+          <h1>一个组件，完整的富文本编辑能力</h1>
+          <p>基于 Quill 1.3.7，独立封装工具栏、表情、图片、视频、附件与拖拽上传，React 18/19 可用。</p>
+        </div>
+
+        <section className="demo-editor-card" aria-label="编辑器演示">
+          <RichEditor
+            ref={editorRef}
+            value={html}
+            onChange={(nextHtml) => setHtml(nextHtml)}
+            readOnly={readOnly}
+            loading={loading}
+            resizable={resizable}
+            pastePlainText={pastePlainText}
+            locale={locale === 'en_US' ? enUS : zhCN}
+            imageDrop
+            placeholder={locale === 'en_US' ? 'Start writing...' : '请输入内容'}
+            onError={(message) => console.warn('[rich-editor]', message)}
+          />
+        </section>
+
+        <section className="demo-output">
+          <div className="demo-output-head">
+            <h2>输出 HTML</h2>
+            <button
+              type="button"
+              className="demo-btn"
+              onClick={() => {
+                editorRef.current?.focus();
+              }}
+            >
+              聚焦编辑器
+            </button>
+          </div>
+          <pre>{html}</pre>
+        </section>
+      </main>
+
+      <footer className="demo-wrap demo-footer">MIT License · Quill pinned at 1.3.7</footer>
+    </div>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<Demo />);
