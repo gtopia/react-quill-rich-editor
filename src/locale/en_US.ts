@@ -63,6 +63,7 @@ export const enUS: RichEditorLocale = {
   deleteText: 'Remove',
   ok: 'OK',
   cancel: 'Cancel',
+  emojiLanguage: 'en',
 };
 
 export default enUS;

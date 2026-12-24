@@ -86,6 +86,8 @@ The built-in picker provides 401 native Unicode emojis (ordered by popularity an
 
 Built-in emojis insert plain Unicode text; `customEmoji` images are inserted as separate embeds.
 
+Built-in emoji tooltip titles and picker search follow `locale.emojiLanguage`: `zhCN` uses Simplified Chinese aliases, `zhTW` uses Traditional Chinese overrides, and `enUS` uses English CLDR short names. `locale.emojiLabels` can override any title by Unicode character with highest precedence. All of these affect the UI only and never change the plain Unicode text written to the document.
+
 ### Inserting Predefined Values (Including Non-editable Text)
 
 ```tsx
@@ -268,7 +270,7 @@ The default locale is `zhCN`; `zhTW` and `enUS` are also exported. Popovers and 
 | `tabIndex` | `tabindex` of the editable area | `number` | - |
 | `loading` | Show loading overlay | `boolean` | `false` |
 | `resizable` | Allow drag-to-resize | `boolean` | `false` |
-| `locale` | Locale pack; partial overrides are supported | `Partial<RichEditorLocale>` | `zhCN` |
+| `locale` | Locale pack (including `emojiLanguage` / `emojiLabels`); partial overrides are supported | `Partial<RichEditorLocale>` | `zhCN` |
 | `bounds` | Element or selector bounding Quill tooltips/popovers | `HTMLElement \| string \| null` | Component root |
 | `scrollingContainer` | Quill scrolling container | `HTMLElement \| string \| null` | - |
 | `getPopupContainer` | Parent node for popovers and modals | `(triggerNode: HTMLElement) => HTMLElement` | `() => document.body` |
@@ -441,7 +443,7 @@ interface InsertAttachmentInfo {
 ```ts
 import RichEditor, { Quill, zhCN, zhTW, enUS } from 'rich-editor';
 import type {
-  RichEditorProps, RichEditorRef, RichEditorLocale, ToolbarItem, Placement,
+  RichEditorProps, RichEditorRef, RichEditorLocale, EmojiLanguage, ToolbarItem, Placement,
   EmojiItem, CustomEmojiGroup, CustomLinkConfig, CustomInsertValueConfig,
   CustomInsertValueOption, InsertImageInfo, InsertVideoInfo,
   InsertAttachmentInfo, InsertCallback, UnprivilegedEditor,

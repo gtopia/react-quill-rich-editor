@@ -62,6 +62,10 @@ export interface RichEditorLocale {
   deleteText: string;
   ok: string;
   cancel: string;
+  /** Language used for built-in emoji tooltip titles and picker search. */
+  emojiLanguage?: 'zh-CN' | 'zh-TW' | 'en';
+  /** Custom built-in emoji titles keyed by Unicode character; takes precedence over emojiLanguage. */
+  emojiLabels?: Record<string, string>;
 }
 
 export { zhCN, zhCN as default };

@@ -62,6 +62,7 @@ export const zhTW: RichEditorLocale = {
   deleteText: '刪除',
   ok: '確定',
   cancel: '取消',
+  emojiLanguage: 'zh-TW',
 };
 
 export default zhTW;

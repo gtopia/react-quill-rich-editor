@@ -62,6 +62,7 @@ export const zhCN: RichEditorLocale = {
   deleteText: '删除',
   ok: '确定',
   cancel: '取消',
+  emojiLanguage: 'zh-CN',
 };
 
 export default zhCN;

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { cx } from '../utils/cx';
 import { COLORS, DEFAULT_SIZES } from '../constants';
-import { emojiList, type BuiltinEmojiItem } from '../data/emojiList';
+import { emojiList, resolveEmojiTitle, type BuiltinEmojiItem } from '../data/emojiList';
 import type {
   CustomEmojiGroup,
   CustomInsertValueConfig,
@@ -33,12 +33,17 @@ const DefaultEmojiPanel = React.memo(function DefaultEmojiPanel({ locale }: { lo
   const rows = useMemo(() => {
     const query = keyword.trim().toLowerCase();
     const filtered = query
-      ? emojiList.filter(
-          (item) => item.title.toLowerCase().includes(query) || item.unicode.includes(query),
-        )
+      ? emojiList.filter((item) => {
+          const title = resolveEmojiTitle(item.unicode, locale.emojiLanguage, locale.emojiLabels);
+          return (
+            title.toLowerCase().includes(query) ||
+            item.title.toLowerCase().includes(query) ||
+            item.unicode.includes(query)
+          );
+        })
       : emojiList;
     return toEmojiRows(filtered, EMOJI_COL_SIZE);
-  }, [keyword]);
+  }, [keyword, locale.emojiLanguage, locale.emojiLabels]);
 
   return (
     <>
@@ -65,19 +70,22 @@ const DefaultEmojiPanel = React.memo(function DefaultEmojiPanel({ locale }: { lo
         <div className="rich-editor-emoji-panel">
           {rows.map((row, rowIndex) => (
             <div className="rich-editor-emoji-row" key={`emoji_row_${rowIndex}`}>
-              {row.map((item) => (
-                <div className="rich-editor-emoji-cell" key={item.title}>
-                  <button
-                    type="button"
-                    className="rich-editor-emoji-item"
-                    title={item.title}
-                    aria-label={item.title}
-                    data-emoji={JSON.stringify({ unicode: item.unicode })}
-                  >
-                    {item.unicode}
-                  </button>
-                </div>
-              ))}
+              {row.map((item) => {
+                const title = resolveEmojiTitle(item.unicode, locale.emojiLanguage, locale.emojiLabels);
+                return (
+                  <div className="rich-editor-emoji-cell" key={item.title}>
+                    <button
+                      type="button"
+                      className="rich-editor-emoji-item"
+                      title={title}
+                      aria-label={title}
+                      data-emoji={JSON.stringify({ unicode: item.unicode })}
+                    >
+                      {item.unicode}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           ))}
         </div>

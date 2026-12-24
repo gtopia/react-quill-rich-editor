@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import RichEditor from '../src';
 import type { RichEditorRef } from '../src';
-import { enUS } from '../src/locale';
+import { enUS, zhTW } from '../src/locale';
 
 describe('<RichEditor />', () => {
   it('renders the toolbar, Quill editor and exposes editor methods', () => {
@@ -83,5 +83,49 @@ describe('<RichEditor />', () => {
 
     fireEvent.click(results[0]);
     expect(ref.current?.getEditor().getContents().ops).toEqual([{ insert: '🧋\n' }]);
+  });
+
+  it('localizes built-in emoji titles and supports English search with enUS', () => {
+    const { container } = render(<RichEditor locale={enUS} />);
+    fireEvent.click(container.querySelector('[aria-label="Insert emoji"]') as HTMLElement);
+
+    const firstEmoji = document.querySelector('[data-emoji]') as HTMLElement;
+    expect(firstEmoji?.textContent).toBe('😂');
+    expect(firstEmoji?.getAttribute('title')).toBe('Face with tears of joy');
+    expect(firstEmoji?.getAttribute('aria-label')).toBe('Face with tears of joy');
+
+    const search = document.querySelector('.rich-editor-emoji-search input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'tears of joy' } });
+    const results = [...document.querySelectorAll<HTMLElement>('[data-emoji]')];
+    expect(results.some((item) => item.textContent === '😂')).toBe(true);
+    expect(results.length).toBeLessThan(20);
+  });
+
+  it('uses Traditional Chinese emoji labels with zhTW', () => {
+    const { container } = render(<RichEditor locale={zhTW} />);
+    fireEvent.click(container.querySelector('[aria-label="插入表情"]') as HTMLElement);
+
+    const thumb = [...document.querySelectorAll<HTMLElement>('[data-emoji]')].find(
+      (item) => item.textContent === '👍',
+    ) as HTMLElement;
+    expect(thumb?.getAttribute('title')).toBe('[讚]');
+    expect(thumb?.getAttribute('aria-label')).toBe('[讚]');
+
+    const search = document.querySelector('.rich-editor-emoji-search input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: '讚' } });
+    const results = [...document.querySelectorAll<HTMLElement>('[data-emoji]')];
+    expect(results.some((item) => item.textContent === '👍')).toBe(true);
+  });
+
+  it('supports custom emojiLabels overrides for titles and search', () => {
+    const { container } = render(<RichEditor locale={{ emojiLabels: { '😂': '[笑出眼泪]' } }} />);
+    fireEvent.click(container.querySelector('[aria-label="插入表情"]') as HTMLElement);
+
+    const firstEmoji = document.querySelector('[data-emoji]') as HTMLElement;
+    expect(firstEmoji?.getAttribute('title')).toBe('[笑出眼泪]');
+
+    const search = document.querySelector('.rich-editor-emoji-search input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: '笑出眼泪' } });
+    expect([...document.querySelectorAll<HTMLElement>('[data-emoji]')]).toHaveLength(1);
   });
 });

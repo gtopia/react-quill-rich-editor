@@ -86,6 +86,8 @@ export function App() {
 
 内置表情点击后插入纯 Unicode 文本；`customEmoji` 图片表情以独立 embed 插入。
 
+内置表情的悬浮标题与搜索关键词随 `locale.emojiLanguage` 切换：`zhCN` 使用简体中文别名、`zhTW` 使用繁体差异标签、`enUS` 使用英文 CLDR 短名；也可通过 `locale.emojiLabels` 按 Unicode 覆盖任意标题（优先级最高），这些都只影响 UI 展示，不改变输出的纯 Unicode 文本。
+
 ### 扩展插入文本（含不可编辑文本）
 
 ```tsx
@@ -268,7 +270,7 @@ import RichEditor, { enUS, zhTW } from 'rich-editor';
 | `tabIndex` | 编辑区域的 `tabindex` | `number` | - |
 | `loading` | 显示加载遮罩 | `boolean` | `false` |
 | `resizable` | 允许拖拽改变编辑区域大小 | `boolean` | `false` |
-| `locale` | 语言包，可只传需要覆盖的字段 | `Partial<RichEditorLocale>` | `zhCN` |
+| `locale` | 语言包（含 `emojiLanguage` / `emojiLabels`），可只传需要覆盖的字段 | `Partial<RichEditorLocale>` | `zhCN` |
 | `bounds` | Quill 工具提示/弹层的边界元素或选择器 | `HTMLElement \| string \| null` | 组件根节点 |
 | `scrollingContainer` | Quill 滚动容器 | `HTMLElement \| string \| null` | - |
 | `getPopupContainer` | 弹出菜单与模态框的挂载父节点 | `(triggerNode: HTMLElement) => HTMLElement` | `() => document.body` |
@@ -441,7 +443,7 @@ interface InsertAttachmentInfo {
 ```ts
 import RichEditor, { Quill, zhCN, zhTW, enUS } from 'rich-editor';
 import type {
-  RichEditorProps, RichEditorRef, RichEditorLocale, ToolbarItem, Placement,
+  RichEditorProps, RichEditorRef, RichEditorLocale, EmojiLanguage, ToolbarItem, Placement,
   EmojiItem, CustomEmojiGroup, CustomLinkConfig, CustomInsertValueConfig,
   CustomInsertValueOption, InsertImageInfo, InsertVideoInfo,
   InsertAttachmentInfo, InsertCallback, UnprivilegedEditor,

@@ -3,7 +3,12 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Quill } from '../src/quill/mixin';
 import { registerQuillExtensions } from '../src/formats/register';
-import { emojiList } from '../src/data/emojiList';
+import {
+  emojiList,
+  EMOJI_EN_LABELS,
+  EMOJI_ZH_TW_LABELS,
+  resolveEmojiTitle,
+} from '../src/data/emojiList';
 
 function collectFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -38,6 +43,39 @@ describe('built-in Unicode emoji set', () => {
     for (const file of files) {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/\/\/[a-z0-9.-]+\.(com|net)\/[^'"\s]*emoji/i);
     }
+  });
+});
+
+describe('multilingual emoji labels', () => {
+  it('provides a unique English label for every built-in emoji', () => {
+    expect(Object.keys(EMOJI_EN_LABELS)).toHaveLength(emojiList.length);
+    const labels = new Set<string>();
+    for (const item of emojiList) {
+      const label = EMOJI_EN_LABELS[item.unicode];
+      expect(label, item.unicode).toBeTruthy();
+      expect(labels.has(label), label).toBe(false);
+      labels.add(label);
+    }
+  });
+
+  it('only lists Traditional Chinese overrides that differ from Simplified Chinese', () => {
+    const byUnicode = new Map(emojiList.map((item) => [item.unicode, item.title]));
+    for (const [unicode, label] of Object.entries(EMOJI_ZH_TW_LABELS)) {
+      expect(byUnicode.has(unicode), unicode).toBe(true);
+      expect(label).not.toBe(byUnicode.get(unicode));
+    }
+  });
+
+  it('resolves titles by locale with custom overrides taking precedence', () => {
+    expect(resolveEmojiTitle('😂')).toBe('[笑哭]');
+    expect(resolveEmojiTitle('😂', 'en')).toBe('Face with tears of joy');
+    expect(resolveEmojiTitle('👍', 'zh-TW')).toBe('[讚]');
+    expect(resolveEmojiTitle('👀', 'zh-TW')).toBe('[眼睛]');
+    expect(resolveEmojiTitle('😂', 'en', { '😂': '[笑出眼泪]' })).toBe('[笑出眼泪]');
+    expect(resolveEmojiTitle('😄', 'en', { '😂': '[笑出眼泪]' })).toBe(
+      'Smiling face with open mouth and smiling eyes',
+    );
+    expect(resolveEmojiTitle('🆕', 'en')).toBe('🆕');
   });
 });
 
