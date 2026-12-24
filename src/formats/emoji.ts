@@ -3,7 +3,7 @@ import Quill from 'quill';
 const Embed = Quill.import('blots/embed');
 
 export interface EmojiBlotValue {
-  type: 'customEmoji' | string;
+  type?: 'customEmoji';
   alt?: string;
   src?: string;
   width?: number | string;
@@ -15,7 +15,7 @@ type EmojiNode = HTMLSpanElement;
 function readEmojiValue(node: EmojiNode): EmojiBlotValue {
   const img = node.querySelector('img');
   return {
-    type: node.getAttribute('data-type') ?? 'customEmoji',
+    type: 'customEmoji',
     alt: img?.getAttribute('alt') ?? undefined,
     src: img?.getAttribute('src') ?? undefined,
     width: img?.getAttribute('width') ?? undefined,
