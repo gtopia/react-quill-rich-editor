@@ -1,5 +1,7 @@
 # rich-editor
 
+[English](./README.en.md) | 简体中文
+
 基于 **Quill 1.3.7** 的 React 富文本编辑器，采用单组件库结构，包含完整目录、构建链路、类型定义与轻量 UI 依赖。
 
 ## 依赖策略
