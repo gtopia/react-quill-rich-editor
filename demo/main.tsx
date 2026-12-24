@@ -6,7 +6,7 @@ import '../src/styles/index.css';
 import './demo.css';
 
 const INITIAL_CONTENT = `
-  <p>这是一段可编辑的示例内容，支持 <strong>加粗</strong>、<em>斜体</em>、<u>下划线</u>、<a href="https://github.com/gtopia/rich-editor">超链接</a> 与字体颜色。</p>
+  <p>这是一段可编辑的示例内容，支持 <strong>加粗</strong>、<em>斜体</em>、<u>下划线</u>、<a href="https://example.com">超链接</a> 与字体颜色。</p>
   <p>试试工具栏中的字号、表情、图片与格式刷，或把文件直接拖进编辑区。</p>
 `;
 
