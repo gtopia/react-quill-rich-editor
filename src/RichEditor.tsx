@@ -114,7 +114,10 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
   const [showAttachmentModal, setShowAttachmentModal] = useState(false);
-  const [curRange, setCurRange] = useState<QuillRange | null>(null);
+  const curRangeRef = useRef<QuillRange | null>(null);
+  const setCurRange = useCallback((range: QuillRange | null) => {
+    curRangeRef.current = range;
+  }, []);
   const [curVideoType, setCurVideoType] = useState<VideoType>(DEFAULT_VIDEO_TYPE);
   const [defaultInputLink, setDefaultInputLink] = useState(DEFAULT_LINK_PREFIX);
   const [linkModalTitle, setLinkModalTitle] = useState('');
@@ -159,13 +162,14 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
         return;
       }
       const normalized: InsertImageInfo = { ...info, src: String(info.src).trim() };
-      const range = curRange ?? quill.getSelection(true);
+      const range = curRangeRef.current ?? quill.getSelection(true);
       if (!range) return;
 
       const doInsert = (finalInfo: InsertImageInfo) => {
         quill.insertEmbed(range.index, 'myImage', finalInfo);
         quill.setSelection(range.index + 1, 'silent');
         setCurRange(null);
+        setShowImageModal(false);
       };
 
       if (normalized.width == null || normalized.height == null) {
@@ -176,7 +180,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
         doInsert(normalized);
       }
     },
-    [curRange, getEditor, locale.noPicSrcTip, reportError],
+    [getEditor, locale.noPicSrcTip, reportError, setCurRange],
   );
 
   const insertVideo = useCallback(
@@ -253,8 +257,9 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
         ctx.reportError(ctx.locale.noFileInfoTip);
         continue;
       }
-      const range = ctx.curRange ?? quill.getSelection(true);
+      const range = ctx.getCurRange() ?? quill.getSelection(true);
       if (!range) continue;
+      setCurRange(null);
       const curFormat = quill.getFormat(range);
       const listFormat = curFormat?.list ? { list: curFormat.list } : {};
       const displayFileName = ctx.locale.file + file.name;
@@ -272,11 +277,16 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
       quill.updateContents(delta, 'silent');
       quill.setSelection(range.index + displayFileName.length + 1, 'silent');
     }
-    ctx.setCurRange(null);
-  }, []);
+    setCurRange(null);
+  }, [setCurRange]);
 
   const pickLocalFile = useCallback(() => {
-    if (typeof customInsertAttachment === 'function') customInsertAttachment(handleInsertFiles);
+    if (typeof customInsertAttachment === 'function') {
+      customInsertAttachment((result) => {
+        handleInsertFiles(result);
+        setShowAttachmentModal(false);
+      });
+    }
   }, [customInsertAttachment, handleInsertFiles]);
 
   const pickLocalVideo = useCallback(() => {
@@ -290,15 +300,16 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
             reportError(locale.noVideoLinkErrorTip);
             continue;
           }
-          const range = curRange ?? quill.getSelection(true);
+          const range = curRangeRef.current ?? quill.getSelection(true);
           if (!range) continue;
           insertVideo(range.index, { ...videoTagAttrs, ...info, src: String(info.src).trim() });
+          setCurRange(null);
         }
-        setCurRange(null);
+        setShowVideoModal(false);
       };
       customInsertVideo(cb);
     }
-  }, [curRange, customInsertVideo, getEditor, insertVideo, locale.noVideoLinkErrorTip, reportError, videoTagAttrs]);
+  }, [customInsertVideo, getEditor, insertVideo, locale.noVideoLinkErrorTip, reportError, setCurRange, videoTagAttrs]);
 
   useEffect(() => {
     ctxRef.current = {
@@ -306,7 +317,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
       locale,
       getEditor,
       reportError,
-      curRange,
+      getCurRange: () => curRangeRef.current,
       setCurRange,
       setShowLinkModal,
       setShowVideoModal,
@@ -320,7 +331,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
       insertVideo,
       insertImage,
     };
-  }, [props, locale, getEditor, reportError, curRange, pickLocalImage, pickLocalFile, pickLocalVideo, insertVideo, insertImage]);
+  }, [props, locale, getEditor, reportError, setCurRange, pickLocalImage, pickLocalFile, pickLocalVideo, insertVideo, insertImage]);
 
   // Only creates lazy closures; getCtx reads the ref exclusively inside event callbacks.
   // eslint-disable-next-line react-hooks/refs
@@ -494,10 +505,12 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
       return;
     }
     const quill = getEditor();
-    if (!quill || !curRange) return;
-    quill.formatText(curRange, 'link', { url: val }, 'user');
-    quill.setSelection(curRange);
+    const range = curRangeRef.current;
+    if (!quill || !range) return;
+    quill.formatText(range, 'link', { url: val }, 'user');
+    quill.setSelection(range);
     setShowLinkModal(false);
+    setCurRange(null);
     setDefaultInputLink(DEFAULT_LINK_PREFIX);
   };
 
@@ -522,7 +535,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
     }
     const quill = getEditor();
     if (!quill) return;
-    const range = curRange ?? quill.getSelection(true);
+    const range = curRangeRef.current ?? quill.getSelection(true);
     insertVideo(range.index, { ...videoTagAttrs, src: val });
     if (videoInputRef.current) videoInputRef.current.value = '';
     setShowVideoModal(false);

@@ -49,3 +49,59 @@ describe('toolbar interaction fixes', () => {
     expect(ops.some((op) => typeof op.insert === 'string' && op.insert.includes('🥰'))).toBe(true);
     expect(ops.every((op) => typeof op.insert === 'string')).toBe(true);
   });
+
+  it('closes the image modal after a local image is inserted', () => {
+    const ref = createRef<RichEditorRef>();
+    const customInsertImage = vi.fn((cb: (info: any) => void) => {
+      cb({ src: 'data:image/png;base64,iVBORw0KGgo=', width: 12, height: 12 });
+    });
+    const { container } = render(<RichEditor ref={ref} customInsertImage={customInsertImage} />);
+    ref.current?.focus();
+
+    fireEvent.click(container.querySelector('button.ql-image') as HTMLElement);
+    expect(document.querySelector('.rich-editor-image-modal')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('选择本地图片'));
+    expect(customInsertImage).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.rich-editor-image-modal')).not.toBeInTheDocument();
+    expect(ref.current?.getEditor().root.querySelector('img')).toBeInTheDocument();
+  });
+
+  it('closes the video modal after a local video is inserted', () => {
+    const ref = createRef<RichEditorRef>();
+    const customInsertVideo = vi.fn((cb: (info: any) => void) => {
+      cb({ src: 'https://example.com/video.mp4' });
+    });
+    const { container } = render(
+      <RichEditor ref={ref} customInsertVideo={customInsertVideo} toolbar={[['video']]} />,
+    );
+    ref.current?.focus();
+
+    fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
+    expect(document.querySelector('.rich-editor-video-modal')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('本地视频'));
+    fireEvent.click(screen.getByText('选择本地视频'));
+    expect(customInsertVideo).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.rich-editor-video-modal')).not.toBeInTheDocument();
+  });
+
+  it('closes the attachment modal after local files are inserted', () => {
+    const ref = createRef<RichEditorRef>();
+    const customInsertAttachment = vi.fn((cb: (info: any) => void) => {
+      cb({ url: 'https://example.com/a.pdf', name: 'a.pdf' });
+    });
+    const { container } = render(
+      <RichEditor ref={ref} customInsertAttachment={customInsertAttachment} toolbar={[['attachment']]} />,
+    );
+    ref.current?.focus();
+
+    fireEvent.click(container.querySelector('button.ql-attachment') as HTMLElement);
+    expect(document.querySelector('.rich-editor-attachment-modal')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('选择本地文件'));
+    expect(customInsertAttachment).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.rich-editor-attachment-modal')).not.toBeInTheDocument();
+    expect(ref.current?.getEditor().root.textContent).toContain('a.pdf');
+  });
+});

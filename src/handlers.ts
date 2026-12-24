@@ -10,7 +10,7 @@ export interface Context {
   locale: RichEditorLocale;
   getEditor: () => any;
   reportError: (message: string) => void;
-  curRange: QuillRange | null;
+  getCurRange: () => QuillRange | null;
   setCurRange: (range: QuillRange | null) => void;
   setShowLinkModal: (open: boolean) => void;
   setShowVideoModal: (open: boolean) => void;
@@ -125,8 +125,7 @@ export function createHandlers(getCtx: () => Context) {
     customInsertValue: (serialized: string) => {
       const { getEditor } = getCtx();
       const quill = getEditor();
-      const range = quill.getSelection();
-      if (!range) return;
+      const range = quill.getSelection(true) ?? { index: Math.max(0, quill.getLength() - 1), length: 0 };
       try {
         const value = JSON.parse(serialized);
         if (value.editable === false) {
