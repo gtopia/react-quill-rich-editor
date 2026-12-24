@@ -2,6 +2,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRe
 import type { Delta, RangeStatic as QuillRange, Sources } from 'quill';
 import ReactQuill, { type ReactQuillHandle } from './quill/ReactQuill';
 import { makeUnprivilegedEditor } from './quill/mixin';
+import { RICH_EDITOR_THEME } from './quill/theme';
 import LinkBlot from './formats/link';
 import { buildCustomLinkHandlers, createHandlers, type Context } from './handlers';
 import { Toolbar } from './components/Toolbar';
@@ -747,7 +748,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
           tabIndex={tabIndex}
           bounds={bounds ?? rootNode ?? undefined}
           scrollingContainer={scrollingContainer}
-          theme="snow"
+          theme={RICH_EDITOR_THEME}
           onChange={handleChange}
           onSelectionChange={stableSelectionChange}
           onFocus={handleFocus}

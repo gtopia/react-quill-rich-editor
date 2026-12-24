@@ -530,10 +530,21 @@
   color: #fff !important;
 }
 
+.rich-editor-action svg,
+.rich-editor .ql-active svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 .rich-editor-action.ql-active svg,
 .rich-editor .ql-active svg {
-  stroke: #fff;
-  fill: none;
+  stroke: currentColor;
+}
+
+.rich-editor-action.ql-active svg [fill]:not([fill='none']),
+.rich-editor .ql-active svg [fill]:not([fill='none']) {
+  fill: currentColor;
 }
 
 .rich-editor-body {

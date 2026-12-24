@@ -7,6 +7,7 @@ import VideoBlot from './video';
 import FileDrop from '../modules/fileDrop';
 import ImageDrop from '../modules/imageDrop';
 import PlainClipboard from '../modules/plainClipboard';
+import { registerRichEditorTheme } from '../quill/theme';
 
 let registered = false;
 
@@ -16,6 +17,7 @@ export function registerQuillExtensions(): void {
   registered = true;
 
   Quill.debug('error');
+  registerRichEditorTheme();
   Quill.register(EmojiBlot);
   Quill.register(LinkBlot);
   Quill.register(ImageBlot);

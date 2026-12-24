@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import type { Delta, Sources } from 'quill';
 import { registerQuillExtensions } from '../formats/register';
+import { RICH_EDITOR_THEME } from './theme';
 import { cx } from '../utils/cx';
 import { deepEqual } from '../utils/deepEqual';
 import { useLatest } from '../utils/useLatest';
@@ -114,7 +115,7 @@ const ReactQuill = forwardRef<ReactQuillHandle, ReactQuillProps>(function ReactQ
       readOnly: current.readOnly,
       scrollingContainer: current.scrollingContainer,
       tabIndex: current.tabIndex,
-      theme: current.theme ?? 'snow',
+      theme: current.theme ?? RICH_EDITOR_THEME,
     };
 
     registerQuillExtensions();
