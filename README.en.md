@@ -492,6 +492,7 @@ demo/                       Vite interactive demo
 ## Implementation Notes
 
 - Quill's toolbar connects through DOM class names (`ql-*`) and `handlers`; color, font size, emoji, and custom inserted values call the Quill API directly to minimize DOM side effects.
+- Toolbar popovers are mutually exclusive and close automatically after selecting an emoji, color, font size, or preset value, returning focus to the editor. When `customInsertImage` / `customInsertVideo` / `customInsertAttachment` is provided, clicking the local-file action dismisses the tip modal immediately so it cannot block the host chooser; a later `insert` call still uses the selection captured at click time.
 - Built-in emojis are native Unicode characters (401 Chinese aliases bundled with the package, ordered by popularity and theme, searchable by alias, with zero external image requests and no extra runtime dependencies) stored as plain text in Delta/HTML so they can be persisted directly without any alias mapping. Custom image emojis can be supplied as image URLs via `customEmoji`.
 - All class names use the `rich-editor` prefix, and `prefixCls` can attach an additional custom class name.
 

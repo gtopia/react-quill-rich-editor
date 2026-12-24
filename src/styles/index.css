@@ -971,6 +971,12 @@
   color: #fff;
 }
 
+.rich-editor-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .rich-editor-spin {
   position: absolute;
   inset: 0;

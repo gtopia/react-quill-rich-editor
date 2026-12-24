@@ -2,7 +2,7 @@ import { createRef } from 'react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import RichEditor from '../src';
 import type { RichEditorRef } from '../src';
 
@@ -102,6 +102,196 @@ describe('toolbar interaction fixes', () => {
     expect(customInsertAttachment).toHaveBeenCalledTimes(1);
     expect(document.querySelector('.rich-editor-attachment-modal')).not.toBeInTheDocument();
     expect(ref.current?.getEditor().root.textContent).toContain('a.pdf');
+  });
+});
+
+describe('popover and modal close behavior', () => {
+  it('closes the emoji popover after inserting a built-in emoji', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(<RichEditor ref={ref} defaultValue="<p>Hi</p>" />);
+    ref.current!.getEditor().setSelection(2, 0);
+
+    fireEvent.click(container.querySelector('[aria-label="插入表情"]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-emoji-popover')).toBeInTheDocument();
+
+    fireEvent.click(document.querySelector('[data-emoji]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-emoji-popover')).not.toBeInTheDocument();
+    expect(ref.current?.getEditor().root.textContent).toContain('Hi😂');
+  });
+
+  it('closes the emoji popover after inserting a custom image emoji', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(
+      <RichEditor
+        ref={ref}
+        customEmoji={[{ name: '自定义', data: [{ title: '点赞', url: 'https://example.com/like.png' }] }]}
+      />,
+    );
+    ref.current?.focus();
+
+    fireEvent.click(container.querySelector('[aria-label="插入表情"]') as HTMLElement);
+    fireEvent.click(screen.getByRole('tab', { name: '自定义' }));
+    expect(document.querySelector('.rich-editor-emoji-popover')).toBeInTheDocument();
+
+    fireEvent.click(document.querySelector('[data-emoji]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-emoji-popover')).not.toBeInTheDocument();
+    expect(ref.current?.getEditor().root.querySelector('img')).toBeInTheDocument();
+  });
+
+  it('keeps toolbar popovers mutually exclusive', () => {
+    const { container } = render(<RichEditor />);
+    fireEvent.click(container.querySelector('[aria-label="插入表情"]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-emoji-popover')).toBeInTheDocument();
+
+    fireEvent.click(container.querySelector('[aria-label="文字颜色"]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-emoji-popover')).not.toBeInTheDocument();
+    expect(document.querySelector('.rich-editor-color-popover')).toBeInTheDocument();
+  });
+
+  it('keeps the emoji popover open while searching and closes it on selection', () => {
+    const { container } = render(<RichEditor />);
+    fireEvent.click(container.querySelector('[aria-label="插入表情"]') as HTMLElement);
+
+    const search = document.querySelector('.rich-editor-emoji-search input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: '奶茶' } });
+    expect(document.querySelector('.rich-editor-emoji-popover')).toBeInTheDocument();
+
+    fireEvent.click(document.querySelector('.rich-editor-emoji-clear') as HTMLElement);
+    expect(search.value).toBe('');
+    expect(document.querySelector('.rich-editor-emoji-popover')).toBeInTheDocument();
+
+    fireEvent.click(document.querySelector('[data-emoji]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-emoji-popover')).not.toBeInTheDocument();
+  });
+
+  it('closes color, background and size popovers after applying a selection', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(
+      <RichEditor ref={ref} defaultValue="<p>Hello</p>" toolbar={[['color', 'background', 'size']]} />,
+    );
+    const quill = ref.current!.getEditor();
+    quill.setSelection(0, 5);
+
+    fireEvent.click(container.querySelector('[aria-label="文字颜色"]') as HTMLElement);
+    fireEvent.click(document.querySelector('.rich-editor-color-item') as HTMLElement);
+    expect(document.querySelector('.rich-editor-color-popover')).not.toBeInTheDocument();
+    expect(quill.root.innerHTML).toContain('color:');
+
+    fireEvent.click(container.querySelector('[aria-label="背景色"]') as HTMLElement);
+    fireEvent.click(document.querySelector('.rich-editor-background-item') as HTMLElement);
+    expect(document.querySelector('.rich-editor-background-popover')).not.toBeInTheDocument();
+    expect(quill.root.innerHTML).toContain('background-color:');
+
+    fireEvent.click(container.querySelector('[aria-label="文字大小"]') as HTMLElement);
+    fireEvent.click(document.querySelector('.rich-editor-size-item') as HTMLElement);
+    expect(document.querySelector('.rich-editor-size-popover')).not.toBeInTheDocument();
+    expect(quill.root.innerHTML).toContain('font-size:');
+  });
+
+  it('closes the custom insert-value popover and places the caret after inserted text', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(
+      <RichEditor
+        ref={ref}
+        defaultValue="<p>Hello</p>"
+        toolbar={[['customVar']]}
+        customInsertValue={{ customVar: { title: '变量', option: [{ title: '姓名', value: '张三' }] } }}
+      />,
+    );
+    const quill = ref.current!.getEditor();
+    quill.setSelection(5, 0);
+
+    fireEvent.click(container.querySelector('.rich-editor-popover-trigger') as HTMLElement);
+    expect(document.querySelector('.rich-editor-insert-value-popover')).toBeInTheDocument();
+
+    fireEvent.click(document.querySelector('[data-insert-value]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-insert-value-popover')).not.toBeInTheDocument();
+    expect(quill.getText()).toBe('Hello张三\n');
+    expect(quill.getSelection()).toEqual({ index: 7, length: 0 });
+  });
+
+  it('clears the saved range when the link modal is canceled', () => {
+    const ref = createRef<RichEditorRef>();
+    const pending: { insert: ((info: any) => void) | null } = { insert: null };
+    const customInsertImage = vi.fn((cb: (info: any) => void) => {
+      pending.insert = cb;
+    });
+    const { container } = render(
+      <RichEditor
+        ref={ref}
+        defaultValue="<p>ABCDE</p>"
+        customInsertImage={customInsertImage}
+      />,
+    );
+    const quill = ref.current!.getEditor();
+    quill.setSelection(1, 3);
+
+    fireEvent.click(container.querySelector('button.ql-link') as HTMLElement);
+    expect(document.querySelector('.rich-editor-link-modal')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('取消'));
+    expect(document.querySelector('.rich-editor-link-modal')).not.toBeInTheDocument();
+
+    // Simulate moving the caret elsewhere after canceling the link dialog.
+    quill.setSelection(5, 0);
+    fireEvent.click(container.querySelector('button.ql-image') as HTMLElement);
+    fireEvent.click(screen.getByText('选择本地图片'));
+    expect(document.querySelector('.rich-editor-image-modal')).not.toBeInTheDocument();
+    expect(customInsertImage).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      pending.insert?.({ src: 'https://example.com/a.png', width: 10, height: 10 });
+    });
+    expect(quill.root.textContent?.replace(/\ufeff/g, '')).toBe('ABCDE');
+    expect(quill.root.querySelector('img')).toBeInTheDocument();
+  });
+
+  it('closes the custom chooser modal immediately and supports asynchronous insertion', () => {
+    const ref = createRef<RichEditorRef>();
+    const pending: { insert: ((info: any) => void) | null } = { insert: null };
+    const customInsertImage = vi.fn((cb: (info: any) => void) => {
+      pending.insert = cb;
+    });
+    const { container } = render(<RichEditor ref={ref} customInsertImage={customInsertImage} />);
+    ref.current?.focus();
+
+    fireEvent.click(container.querySelector('button.ql-image') as HTMLElement);
+    expect(document.querySelector('.rich-editor-image-modal')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('选择本地图片'));
+    expect(document.querySelector('.rich-editor-image-modal')).not.toBeInTheDocument();
+
+    act(() => {
+      pending.insert?.({ src: 'https://example.com/async.png', width: 10, height: 10 });
+    });
+    expect(ref.current?.getEditor().root.querySelector('img')?.getAttribute('src')).toBe(
+      'https://example.com/async.png',
+    );
+  });
+
+  it('resets the video source tab after choosing a local video', () => {
+    const ref = createRef<RichEditorRef>();
+    const customInsertVideo = vi.fn((cb: (info: any) => void) => {
+      cb({ src: 'https://example.com/demo.mp4' });
+    });
+    const { container } = render(
+      <RichEditor ref={ref} customInsertVideo={customInsertVideo} toolbar={[['video']]} />,
+    );
+    ref.current?.focus();
+
+    fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
+    fireEvent.click(screen.getByLabelText('本地视频'));
+    fireEvent.click(screen.getByText('选择本地视频'));
+    expect(document.querySelector('.rich-editor-video-modal')).not.toBeInTheDocument();
+
+    fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
+    expect((screen.getByLabelText('视频链接') as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText('本地视频') as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('disables the attachment action when no custom attachment handler is provided', () => {
+    const { container } = render(<RichEditor toolbar={[['attachment']]} />);
+    fireEvent.click(container.querySelector('button.ql-attachment') as HTMLElement);
+    expect(screen.getByText('选择本地文件').closest('button')).toBeDisabled();
   });
 });
 

@@ -19,6 +19,8 @@ interface TooltipProps {
   title?: ReactNode;
   placement?: Placement;
   getPopupContainer?: (node: HTMLElement) => HTMLElement;
+  /** Suppress the tooltip while a popover on the same trigger is open. */
+  disabled?: boolean;
   children: ReactNode;
 }
 
@@ -27,6 +29,7 @@ export const Tooltip = React.memo(function Tooltip({
   title,
   placement = 'bottom',
   getPopupContainer,
+  disabled = false,
   children,
 }: TooltipProps) {
   const [open, setOpen] = useState(false);
@@ -37,9 +40,9 @@ export const Tooltip = React.memo(function Tooltip({
     whileElementsMounted: autoUpdate,
     middleware: [offset(6), flip(), shift({ padding: 8 })],
   });
-  const hover = useHover(context, { delay: { open: 300, close: 0 }, move: false });
-  const focus = useFocus(context);
-  const dismiss = useDismiss(context);
+  const hover = useHover(context, { enabled: !disabled, delay: { open: 300, close: 0 }, move: false });
+  const focus = useFocus(context, { enabled: !disabled });
+  const dismiss = useDismiss(context, { enabled: !disabled });
   const role = useRole(context, { role: 'tooltip' });
   const { getReferenceProps, getFloatingProps } = useInteractions([hover, focus, dismiss, role]);
 
@@ -50,7 +53,7 @@ export const Tooltip = React.memo(function Tooltip({
       <span ref={refs.setReference} className="rich-editor-tooltip-trigger" {...getReferenceProps()}>
         {children}
       </span>
-      {open ? (
+      {open && !disabled ? (
         <FloatingPortal root={getPopupContainer?.(document.body)}>
           <div
             ref={refs.setFloating}

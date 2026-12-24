@@ -260,13 +260,30 @@ export const Toolbar = React.memo(function Toolbar({
   onSaveSelectionFormat,
   onUnsaveSelectionFormat,
 }: ToolbarProps) {
-  const [sizePopoverOpen, setSizePopoverOpen] = useState(false);
+  // One shared popover state keeps panels mutually exclusive and closes them on selection.
+  const [openPopover, setOpenPopover] = useState<string | null>(null);
   const [curSize, setCurSize] = useState<string | null>(null);
   const [ivSearchValue, setIvSearchValue] = useState('');
 
+  const closePopover = () => {
+    setOpenPopover(null);
+    setIvSearchValue('');
+  };
+
+  const popoverProps = (key: string) => ({
+    open: openPopover === key,
+    onOpenChange: (open: boolean) => {
+      setOpenPopover(open ? key : null);
+      if (open) setCurSize(getCurrentSize());
+      else setIvSearchValue('');
+    },
+  });
+
   const handleEmojiClick = (event: MouseEvent<HTMLDivElement>) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-emoji]');
-    if (target) onInsertEmoji(target.dataset.emoji!);
+    if (!target) return;
+    onInsertEmoji(target.dataset.emoji!);
+    closePopover();
   };
 
   const handleColorClick = (event: MouseEvent<HTMLDivElement>, type: 'color' | 'background') => {
@@ -274,23 +291,21 @@ export const Toolbar = React.memo(function Toolbar({
     if (!target) return;
     if (type === 'color') onFormatColor(target.dataset.color!);
     else onFormatBackground(target.dataset.color!);
-  };
-
-  const handleSizeOpenChange = (open: boolean) => {
-    setSizePopoverOpen(open);
-    if (open) setCurSize(getCurrentSize());
+    closePopover();
   };
 
   const handleSizeClick = (event: MouseEvent<HTMLDivElement>) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-size]');
     if (!target) return;
     onFormatSize(target.dataset.size!);
-    setSizePopoverOpen(false);
+    closePopover();
   };
 
   const handleInsertValueClick = (event: MouseEvent<HTMLDivElement>) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-insert-value]');
-    if (target) onInsertValue(target.dataset.insertValue!);
+    if (!target) return;
+    onInsertValue(target.dataset.insertValue!);
+    closePopover();
   };
 
   const getModule = (mType: any, key: string): React.ReactNode => {
@@ -379,8 +394,14 @@ export const Toolbar = React.memo(function Toolbar({
           className="rich-editor-insert-value-popover"
           placement={popoverPlacement}
           getPopupContainer={getPopupContainer}
+          {...popoverProps(key)}
         >
-          <Tooltip title={config?.title} placement={tooltipPlacement} getPopupContainer={getPopupContainer}>
+          <Tooltip
+            title={config?.title}
+            placement={tooltipPlacement}
+            getPopupContainer={getPopupContainer}
+            disabled={openPopover === key}
+          >
             <div className="rich-editor-item">
               <div className={cx('rich-editor-action', config?.className)}>
                 <Icon name="transfer" />
@@ -532,8 +553,14 @@ export const Toolbar = React.memo(function Toolbar({
             className="rich-editor-color-popover"
             placement={popoverPlacement}
             getPopupContainer={getPopupContainer}
+            {...popoverProps(key)}
           >
-            <Tooltip title={locale.fontColor} placement={tooltipPlacement} getPopupContainer={getPopupContainer}>
+            <Tooltip
+              title={locale.fontColor}
+              placement={tooltipPlacement}
+              getPopupContainer={getPopupContainer}
+              disabled={openPopover === key}
+            >
               <div className="rich-editor-item">
                 <div className="rich-editor-action" aria-label={locale.fontColor}>
                   <Icon name="color" />
@@ -553,8 +580,14 @@ export const Toolbar = React.memo(function Toolbar({
             className="rich-editor-background-popover"
             placement={popoverPlacement}
             getPopupContainer={getPopupContainer}
+            {...popoverProps(key)}
           >
-            <Tooltip title={locale.backgroundColor} placement={tooltipPlacement} getPopupContainer={getPopupContainer}>
+            <Tooltip
+              title={locale.backgroundColor}
+              placement={tooltipPlacement}
+              getPopupContainer={getPopupContainer}
+              disabled={openPopover === key}
+            >
               <div className="rich-editor-item">
                 <div className="rich-editor-action" aria-label={locale.backgroundColor}>
                   <Icon name="background" />
@@ -587,10 +620,14 @@ export const Toolbar = React.memo(function Toolbar({
             className="rich-editor-size-popover"
             placement={popoverPlacement}
             getPopupContainer={getPopupContainer}
-            open={sizePopoverOpen}
-            onOpenChange={handleSizeOpenChange}
+            {...popoverProps(key)}
           >
-            <Tooltip title={locale.fontSize} placement={tooltipPlacement} getPopupContainer={getPopupContainer}>
+            <Tooltip
+              title={locale.fontSize}
+              placement={tooltipPlacement}
+              getPopupContainer={getPopupContainer}
+              disabled={openPopover === key}
+            >
               <div className="rich-editor-item">
                 <div className="rich-editor-action" aria-label={locale.fontSize}>
                   <Icon name="size" />
@@ -615,8 +652,14 @@ export const Toolbar = React.memo(function Toolbar({
             className="rich-editor-emoji-popover"
             placement={popoverPlacement}
             getPopupContainer={getPopupContainer}
+            {...popoverProps(key)}
           >
-            <Tooltip title={locale.insertEmoji} placement={tooltipPlacement} getPopupContainer={getPopupContainer}>
+            <Tooltip
+              title={locale.insertEmoji}
+              placement={tooltipPlacement}
+              getPopupContainer={getPopupContainer}
+              disabled={openPopover === key}
+            >
               <div className="rich-editor-item">
                 <div className="rich-editor-action" aria-label={locale.insertEmoji}>
                   <Icon name="emoji" />

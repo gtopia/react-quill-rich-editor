@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../utils/cx';
+import { useLatest } from '../utils/useLatest';
 import { Icon } from './Icon';
 
 interface ModalProps {
@@ -35,6 +36,7 @@ export const Modal = React.memo(function Modal({
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCancelRef = useLatest(onCancel);
   const rendered = open || !destroyOnClose;
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export const Modal = React.memo(function Modal({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        onCancel?.();
+        onCancelRef.current?.();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -54,9 +56,11 @@ export const Modal = React.memo(function Modal({
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       clearTimeout(timer);
+      // Keep focus in the editor when insertion already moved the caret there.
+      if (document.activeElement?.closest('.rich-editor-body .ql-editor')) return;
       previousFocusRef.current?.focus?.();
     };
-  }, [open, onCancel]);
+  }, [open, onCancelRef]);
 
   if (!rendered) return null;
 

@@ -167,7 +167,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
 
       const doInsert = (finalInfo: InsertImageInfo) => {
         quill.insertEmbed(range.index, 'myImage', finalInfo);
-        quill.setSelection(range.index + 1, 'silent');
+        quill.setSelection(range.index + 1);
         setCurRange(null);
         setShowImageModal(false);
       };
@@ -199,15 +199,15 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
         if (nextChar && nextChar !== '\n') {
           quill.insertText(rangeIndex, '\n');
           quill.insertEmbed(rangeIndex + 1, 'myVideo', { ...attrs, src });
-          quill.setSelection(rangeIndex + 1, 'silent');
+          quill.setSelection(rangeIndex + 1);
         } else {
           quill.insertEmbed(rangeIndex + 1, 'myVideo', { ...attrs, src });
           quill.insertText(rangeIndex + 2, '\n');
-          quill.setSelection(rangeIndex + 2, 'silent');
+          quill.setSelection(rangeIndex + 2);
         }
       } else {
         quill.insertEmbed(rangeIndex, 'myVideo', { ...attrs, src });
-        quill.setSelection(rangeIndex + 1, 'silent');
+        quill.setSelection(rangeIndex + 1);
       }
     },
     [getEditor, locale.VideoCantPlayTip, reportError],
@@ -215,6 +215,8 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
 
   const pickLocalImage = useCallback(() => {
     if (typeof customInsertImage === 'function') {
+      // Close the tip modal immediately so a custom chooser is never blocked by it.
+      setShowImageModal(false);
       const cb = (result: InsertImageInfo | InsertImageInfo[]) => {
         (Array.isArray(result) ? result : [result]).forEach(insertImage);
       };
@@ -275,22 +277,25 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
       ];
       if (range.index > 0) delta.unshift({ retain: range.index });
       quill.updateContents(delta, 'silent');
-      quill.setSelection(range.index + displayFileName.length + 1, 'silent');
+      quill.setSelection(range.index + displayFileName.length + 1);
     }
     setCurRange(null);
   }, [setCurRange]);
 
   const pickLocalFile = useCallback(() => {
     if (typeof customInsertAttachment === 'function') {
+      setShowAttachmentModal(false);
       customInsertAttachment((result) => {
         handleInsertFiles(result);
-        setShowAttachmentModal(false);
+        setCurRange(null);
       });
     }
-  }, [customInsertAttachment, handleInsertFiles]);
+  }, [customInsertAttachment, handleInsertFiles, setCurRange]);
 
   const pickLocalVideo = useCallback(() => {
     if (typeof customInsertVideo === 'function') {
+      setShowVideoModal(false);
+      setCurVideoType(DEFAULT_VIDEO_TYPE);
       const cb = (result: InsertVideoInfo | InsertVideoInfo[]) => {
         const quill = getEditor();
         if (!quill) return;
@@ -305,7 +310,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
           insertVideo(range.index, { ...videoTagAttrs, ...info, src: String(info.src).trim() });
           setCurRange(null);
         }
-        setShowVideoModal(false);
+        setCurRange(null);
       };
       customInsertVideo(cb);
     }
@@ -516,6 +521,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
 
   const handleLinkModalCancel = () => {
     setShowLinkModal(false);
+    setCurRange(null);
     setDefaultInputLink(DEFAULT_LINK_PREFIX);
   };
 
@@ -539,6 +545,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
     insertVideo(range.index, { ...videoTagAttrs, src: val });
     if (videoInputRef.current) videoInputRef.current.value = '';
     setShowVideoModal(false);
+    setCurVideoType(DEFAULT_VIDEO_TYPE);
     setCurRange(null);
   };
 
@@ -596,10 +603,22 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
     handlersRef.current.handleSelectionChange(range, source, editor);
   }, [handlersRef]);
 
-  const handleFormatColor = useCallback((color: string) => getEditor()?.format('color', color), [getEditor]);
-  const handleFormatBackground = useCallback((color: string) => getEditor()?.format('background', color), [getEditor]);
+  const handleFormatColor = useCallback((color: string) => {
+    const quill = getEditor();
+    quill?.format('color', color);
+    quill?.focus();
+  }, [getEditor]);
+  const handleFormatBackground = useCallback((color: string) => {
+    const quill = getEditor();
+    quill?.format('background', color);
+    quill?.focus();
+  }, [getEditor]);
   const handleFormatSize = useCallback(
-    (size: string) => getEditor()?.format('customAttr', { fontSize: size }),
+    (size: string) => {
+      const quill = getEditor();
+      quill?.format('customAttr', { fontSize: size });
+      quill?.focus();
+    },
     [getEditor],
   );
 
@@ -658,7 +677,12 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
         }}
         getPopupContainer={getPopupContainer}
       >
-        <button type="button" className="rich-editor-btn rich-editor-btn-primary" onClick={pickLocalFile}>
+        <button
+          type="button"
+          className="rich-editor-btn rich-editor-btn-primary"
+          disabled={!customInsertAttachment}
+          onClick={pickLocalFile}
+        >
           {locale.selectLocalFile}
         </button>
         {insertAttachmentTip ? <div className="rich-editor-modal-tip">{insertAttachmentTip}</div> : null}

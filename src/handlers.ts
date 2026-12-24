@@ -133,6 +133,7 @@ export function createHandlers(getCtx: () => Context) {
         } else {
           quill.insertText(range.index, value.value);
         }
+        quill.setSelection(range.index + String(value.value ?? '').length);
       } catch {
         // Ignore malformed insert-value payloads.
       }
