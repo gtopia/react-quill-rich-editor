@@ -61,12 +61,27 @@ describe('<RichEditor />', () => {
     const emojiButton = container.querySelector('[aria-label="插入表情"]') as HTMLElement;
     fireEvent.click(emojiButton);
     const firstEmoji = document.querySelector('[data-emoji]') as HTMLElement;
-    expect(firstEmoji?.textContent).toBe('🥰');
+    expect(firstEmoji?.textContent).toBe('😂');
     fireEvent.click(firstEmoji);
     const editor = ref.current?.getEditor();
-    expect(editor?.root.querySelector('span.portrait_icon')).toBeNull();
-    expect(editor?.root.textContent).toContain('🥰');
-    expect(editor?.getContents().ops).toEqual([{ insert: '🥰\n' }]);
+    expect(editor?.root.textContent).toContain('😂');
+    expect(editor?.getContents().ops).toEqual([{ insert: '😂\n' }]);
     expect(editor?.root.querySelector('img')).toBeNull();
+  });
+
+  it('searches built-in emojis by Chinese alias and inserts plain Unicode', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(<RichEditor ref={ref} />);
+    ref.current?.focus();
+    fireEvent.click(container.querySelector('[aria-label="插入表情"]') as HTMLElement);
+
+    const search = document.querySelector('.rich-editor-emoji-search input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: '奶茶' } });
+    const results = [...document.querySelectorAll<HTMLElement>('[data-emoji]')];
+    expect(results).toHaveLength(1);
+    expect(results[0].textContent).toBe('🧋');
+
+    fireEvent.click(results[0]);
+    expect(ref.current?.getEditor().getContents().ops).toEqual([{ insert: '🧋\n' }]);
   });
 });

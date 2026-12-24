@@ -24,12 +24,6 @@ export interface EmojiItem {
   unicode?: string;
 }
 
-export interface BuiltinEmojiItem extends EmojiItem {
-  id: number;
-  className: string;
-  unicode: string;
-}
-
 export interface CustomEmojiGroup {
   name: string;
   data: EmojiItem[];

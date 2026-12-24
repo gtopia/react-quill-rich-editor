@@ -1,5 +1,4 @@
 import Quill from 'quill';
-import { findEmojiByImageData } from '../data/emojiList';
 import type { QuillLike } from './types';
 
 const Clipboard = Quill.import('modules/clipboard');
@@ -10,7 +9,7 @@ interface PlainClipboardOptions {
   matchers?: Array<[string, any]>;
 }
 
-/** Quill clipboard module that pastes plain text and resolves emoji HTML without external images. */
+/** Quill clipboard module that pastes plain text and preserves custom image emojis. */
 export default class PlainClipboard extends Clipboard {
   quill: QuillLike & { scrollIntoView?: () => void };
   options: PlainClipboardOptions;
@@ -19,19 +18,6 @@ export default class PlainClipboard extends Clipboard {
     super(quill, { matchers: [], ...options });
     this.quill = quill;
     this.options = options;
-
-    // Resolve <img class="portrait_icon" data-id="emoticon_emoji_01" alt="[可爱]"> to plain Unicode text.
-    this.addMatcher('img.portrait_icon', (node: HTMLImageElement) => {
-      const alt = node.getAttribute('alt') ?? '';
-      const id = node.getAttribute('data-id') ?? '';
-      const emoji = findEmojiByImageData(alt, id);
-      return new Delta().insert(emoji?.unicode ?? alt);
-    });
-
-    // Strip wrapper attributes from <span class="portrait_icon">😄</span>.
-    this.addMatcher('span.portrait_icon', (node: HTMLSpanElement) => {
-      return new Delta().insert(node.getAttribute('data-unicode') ?? node.textContent ?? '');
-    });
 
     const customImgMatcher = (node: HTMLImageElement) =>
       new Delta().insert({

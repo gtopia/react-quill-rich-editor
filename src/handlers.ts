@@ -72,7 +72,7 @@ export function createHandlers(getCtx: () => Context) {
           });
           quill.setSelection(range.index + 1);
         } else {
-          const unicode = value.unicode ?? value.alt ?? '';
+          const unicode = value.unicode ?? '';
           if (!unicode) return;
           quill.insertText(range.index, unicode);
           quill.setSelection(range.index + unicode.length);

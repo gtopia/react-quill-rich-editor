@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { cx } from '../utils/cx';
 import { COLORS, DEFAULT_SIZES } from '../constants';
-import { emojiList } from '../data/emojiList';
+import { emojiList, type BuiltinEmojiItem } from '../data/emojiList';
 import type {
   CustomEmojiGroup,
   CustomInsertValueConfig,
@@ -22,42 +22,71 @@ const EMOJI_DEFAULT_HEIGHT = 24;
 const EMOJI_EXTEND_WIDTH = 74;
 const EMOJI_EXTEND_HEIGHT = 74;
 
-const DEFAULT_EMOJI_ROWS: React.ReactNode[][] = (() => {
-  const rows: React.ReactNode[][] = [];
-  emojiList.forEach((item, index) => {
-    const groupIndex = Math.floor(item.id / EMOJI_COL_SIZE);
-    if (!rows[groupIndex]) rows[groupIndex] = [];
-    rows[groupIndex].push(
-      <div className="rich-editor-emoji-cell" key={`emoji_${item.id}_${index}`}>
-        <button
-          type="button"
-          className="rich-editor-emoji-item"
-          title={item.title}
-          aria-label={item.title}
-          data-emoji={JSON.stringify({
-            type: 'defaultEmoji',
-            alt: item.title,
-            unicode: item.unicode,
-            id: `emoticon_${item.className.replace('-', '_')}`,
-          })}
-        >
-          {item.unicode}
-        </button>
-      </div>,
-    );
-  });
+function toEmojiRows(items: BuiltinEmojiItem[], columns: number): BuiltinEmojiItem[][] {
+  const rows: BuiltinEmojiItem[][] = [];
+  for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
   return rows;
-})();
+}
 
-const DEFAULT_EMOJI_PANEL = (
-  <div className="rich-editor-emoji-panel">
-    {DEFAULT_EMOJI_ROWS.map((row, index) => (
-      <div className="rich-editor-emoji-row" key={`emoji_row_${index}`}>
-        {row}
+const DefaultEmojiPanel = React.memo(function DefaultEmojiPanel({ locale }: { locale: RichEditorLocale }) {
+  const [keyword, setKeyword] = useState('');
+  const rows = useMemo(() => {
+    const query = keyword.trim().toLowerCase();
+    const filtered = query
+      ? emojiList.filter(
+          (item) => item.title.toLowerCase().includes(query) || item.unicode.includes(query),
+        )
+      : emojiList;
+    return toEmojiRows(filtered, EMOJI_COL_SIZE);
+  }, [keyword]);
+
+  return (
+    <>
+      <div className="rich-editor-emoji-search">
+        <input
+          type="text"
+          value={keyword}
+          placeholder={locale.enterKeyWordPlease}
+          aria-label={locale.enterKeyWordPlease}
+          onChange={(event) => setKeyword(event.target.value)}
+        />
+        {keyword ? (
+          <button
+            type="button"
+            className="rich-editor-emoji-clear"
+            onClick={() => setKeyword('')}
+            aria-label="Clear"
+          >
+            <Icon name="clear-circle" />
+          </button>
+        ) : null}
       </div>
-    ))}
-  </div>
-);
+      {rows.length ? (
+        <div className="rich-editor-emoji-panel">
+          {rows.map((row, rowIndex) => (
+            <div className="rich-editor-emoji-row" key={`emoji_row_${rowIndex}`}>
+              {row.map((item) => (
+                <div className="rich-editor-emoji-cell" key={item.title}>
+                  <button
+                    type="button"
+                    className="rich-editor-emoji-item"
+                    title={item.title}
+                    aria-label={item.title}
+                    data-emoji={JSON.stringify({ unicode: item.unicode })}
+                  >
+                    {item.unicode}
+                  </button>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="rich-editor-emoji-empty">{locale.temporarilyNoData}</div>
+      )}
+    </>
+  );
+});
 
 const COLOR_GRID = (colors: string[], type: 'color' | 'background') => (
   <div className="rich-editor-color-grid">
@@ -159,21 +188,24 @@ function renderCustomEmojiGroup(data: EmojiItem[]): React.ReactNode {
 
 const CustomEmojiPanel = React.memo(function CustomEmojiPanel({
   groups,
-  defaultEmojiText,
+  locale,
   onSelect,
 }: {
   groups: CustomEmojiGroup[];
-  defaultEmojiText: string;
+  locale: RichEditorLocale;
   onSelect: (event: MouseEvent<HTMLDivElement>) => void;
 }) {
   const [activeTab, setActiveTab] = useState('emoji_default');
   const tabs = useMemo(
-    () => [{ key: 'emoji_default', name: defaultEmojiText, content: DEFAULT_EMOJI_PANEL }, ...groups.map((group, index) => ({
-      key: `custom_emoji_${index}`,
-      name: group.name,
-      content: renderCustomEmojiGroup(group.data),
-    }))],
-    [groups, defaultEmojiText],
+    () => [
+      { key: 'emoji_default', name: locale.defaultEmoji, content: <DefaultEmojiPanel locale={locale} /> },
+      ...groups.map((group, index) => ({
+        key: `custom_emoji_${index}`,
+        name: group.name,
+        content: renderCustomEmojiGroup(group.data),
+      })),
+    ],
+    [groups, locale],
   );
   const active = tabs.find((tab) => tab.key === activeTab) ?? tabs[0];
 
@@ -562,13 +594,11 @@ export const Toolbar = React.memo(function Toolbar({
       }
       case 'emoji': {
         const content = customEmoji.length ? (
-          <CustomEmojiPanel
-            groups={customEmoji}
-            defaultEmojiText={locale.defaultEmoji}
-            onSelect={handleEmojiClick}
-          />
+          <CustomEmojiPanel groups={customEmoji} locale={locale} onSelect={handleEmojiClick} />
         ) : (
-          <div onClick={handleEmojiClick}>{DEFAULT_EMOJI_PANEL}</div>
+          <div onClick={handleEmojiClick}>
+            <DefaultEmojiPanel locale={locale} />
+          </div>
         );
         return (
           <Popover

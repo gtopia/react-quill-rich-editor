@@ -74,7 +74,7 @@ Additional API:
 ## Implementation Notes
 
 - Quill's toolbar connects through DOM class names (`ql-*`) and `handlers`; color, font size, emoji, and custom inserted values call the Quill API directly to minimize DOM side effects.
-- Built-in emojis are native Unicode characters (165 Chinese alias mappings bundled with the package, with zero external image requests and no extra runtime dependencies) stored as plain text in Delta/HTML so they can be persisted directly. HTML containing `img.portrait_icon` or `span.portrait_icon` is resolved to plain Unicode text; custom image emojis can be supplied as image URLs via `customEmoji`.
+- Built-in emojis are native Unicode characters (401 Chinese aliases bundled with the package, ordered by popularity and theme, searchable by alias, with zero external image requests and no extra runtime dependencies) stored as plain text in Delta/HTML so they can be persisted directly without any alias mapping. Custom image emojis can be supplied as image URLs via `customEmoji`.
 - All class names use the `rich-editor` prefix, and `prefixCls` can attach an additional custom class name.
 
 ## License

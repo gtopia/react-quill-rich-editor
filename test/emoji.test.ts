@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Quill } from '../src/quill/mixin';
 import { registerQuillExtensions } from '../src/formats/register';
-import { emojiList, findEmojiByImageData, findEmojiByTitle } from '../src/data/emojiList';
+import { emojiList } from '../src/data/emojiList';
 
 function collectFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -13,20 +13,24 @@ function collectFiles(dir: string): string[] {
 }
 
 describe('built-in Unicode emoji set', () => {
-  it('maps all 165 built-in emojis to non-empty Unicode characters', () => {
-    expect(emojiList).toHaveLength(165);
-    expect(new Set(emojiList.map((item) => item.title)).size).toBe(165);
+  it('maps every built-in emoji to a unique non-empty Unicode character sequence', () => {
+    expect(emojiList.length).toBeGreaterThanOrEqual(300);
+    expect(new Set(emojiList.map((item) => item.title)).size).toBe(emojiList.length);
+    expect(new Set(emojiList.map((item) => item.unicode)).size).toBe(emojiList.length);
     for (const item of emojiList) {
+      expect(item.title, item.unicode).toMatch(/^\[.+\]$/);
       expect(item.unicode.length, item.title).toBeGreaterThan(0);
       expect(item.unicode).not.toMatch(/[a-z0-9]/i);
     }
   });
 
-  it('resolves image identifiers and titles', () => {
-    expect(findEmojiByTitle('[大笑]')?.unicode).toBe('😄');
-    expect(findEmojiByTitle('大笑')?.unicode).toBe('😄');
-    expect(findEmojiByImageData('[可爱]', 'emoticon_emoji_99')?.unicode).toBe('🥰');
-    expect(findEmojiByImageData(null, 'emoticon_emoji_00')?.unicode).toBe('😄');
+  it('includes popular modern emojis', () => {
+    const byTitle = new Map(emojiList.map((item) => [item.title, item.unicode]));
+    expect(byTitle.get('[笑哭]')).toBe('😂');
+    expect(byTitle.get('[破涕为笑]')).toBe('🥹');
+    expect(byTitle.get('[比心]')).toBe('🫶');
+    expect(byTitle.get('[奶茶]')).toBe('🧋');
+    expect(byTitle.get('[粉心]')).toBe('🩷');
   });
 
   it('contains no hardcoded external emoji CDN URLs in shipped source or README', () => {
@@ -42,26 +46,12 @@ describe('emoji clipboard conversion', () => {
     registerQuillExtensions();
   });
 
-  it('converts <img class="portrait_icon"> into plain Unicode text', () => {
+  it('keeps pasted Unicode emoji text as plain text', () => {
     const el = document.createElement('div');
     document.body.appendChild(el);
     const quill = new Quill(el, { theme: 'snow' });
-    const delta = quill.clipboard.convert(
-      '<p>hi <img class="portrait_icon" data-type="defaultEmoji" data-id="emoticon_emoji_00" alt="[大笑]" src="https://example.com/image.png"></p>',
-    );
-    expect(delta.ops).toEqual(expect.arrayContaining([{ insert: 'hi 😄' }]));
-    expect(JSON.stringify(delta.ops)).not.toContain('example.com/image.png');
-    el.remove();
-  });
-
-  it('parses <span class="portrait_icon"> as plain Unicode text', () => {
-    const el = document.createElement('div');
-    document.body.appendChild(el);
-    const quill = new Quill(el, { theme: 'snow' });
-    const delta = quill.clipboard.convert(
-      '<p><span class="portrait_icon" data-type="defaultEmoji" data-id="emoticon_emoji_01" alt="[可爱]" data-unicode="🥰">🥰</span></p>',
-    );
-    expect(delta.ops).toEqual([{ insert: '🥰' }]);
+    const delta = quill.clipboard.convert('<p>hi 😄 🥰</p>');
+    expect(delta.ops).toEqual([{ insert: 'hi 😄 🥰' }]);
     el.remove();
   });
 });

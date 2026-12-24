@@ -681,11 +681,51 @@
   border-bottom-color: var(--re-primary);
 }
 
+.rich-editor-emoji-search {
+  position: relative;
+  padding: 8px 8px 4px;
+}
+
+.rich-editor-emoji-search input {
+  width: 100%;
+  height: 30px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--re-border);
+  border-radius: var(--re-radius);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.rich-editor-emoji-clear {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  color: var(--re-text-muted);
+  cursor: pointer;
+}
+
+.rich-editor-emoji-clear:hover {
+  color: var(--re-text-secondary);
+}
+
 .rich-editor-emoji-panel {
   width: 402px;
   height: 220px;
   overflow-y: auto;
   padding: 8px;
+}
+
+.rich-editor-emoji-empty {
+  width: 402px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--re-text-muted);
+  font-size: 13px;
 }
 
 .rich-editor-emoji-row {

@@ -40,13 +40,12 @@ describe('toolbar interaction fixes', () => {
 
     fireEvent.click(container.querySelector('[aria-label="插入表情"]') as HTMLElement);
     const firstEmoji = document.querySelector('[data-emoji]') as HTMLElement;
-    expect(firstEmoji?.textContent).toBe('🥰');
+    expect(firstEmoji?.textContent).toBe('😂');
     fireEvent.click(firstEmoji);
 
-    expect(quill.root.querySelector('span.portrait_icon')).toBeNull();
-    expect(quill.root.textContent).toContain('Hello🥰');
+    expect(quill.root.textContent).toContain('Hello😂');
     const ops: Array<{ insert: unknown }> = quill.getContents().ops ?? [];
-    expect(ops.some((op) => typeof op.insert === 'string' && op.insert.includes('🥰'))).toBe(true);
+    expect(ops.some((op) => typeof op.insert === 'string' && op.insert.includes('😂'))).toBe(true);
     expect(ops.every((op) => typeof op.insert === 'string')).toBe(true);
   });
 
