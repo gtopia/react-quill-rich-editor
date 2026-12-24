@@ -55,6 +55,16 @@ describe('FileDrop', () => {
     module.destroy();
   });
 
+  it('uses the configured attachment prefix for dropped attachments', () => {
+    const quill = createQuillMock();
+    const module = new FileDrop(quill, { attachmentPrefix: '[File] ' });
+    module.insert({ type: 'other', url: 'https://example.com/a.pdf', name: 'a.pdf' });
+    expect(quill.calls.filter((c) => c[0] === 'updateContents')[0][1]).toEqual(
+      expect.arrayContaining([expect.objectContaining({ insert: '[File] a.pdf' })]),
+    );
+    module.destroy();
+  });
+
   it('calls customDropFile on drop', () => {
     const quill = createQuillMock();
     const customDropFile = vi.fn();

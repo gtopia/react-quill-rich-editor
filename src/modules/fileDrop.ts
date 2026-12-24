@@ -2,9 +2,11 @@ import type { InsertAttachmentInfo } from '../types';
 import type { QuillLike } from './types';
 
 const SORT_ORDER: Record<string, number> = { other: 0, image: 1, video: 2 };
-const ATTACHMENT_PREFIX = '[文件] ';
+const DEFAULT_ATTACHMENT_PREFIX = '[文件] ';
 
 export interface FileDropOptions {
+  /** Prefix prepended to attachment link text; defaults to the Simplified Chinese locale value. */
+  attachmentPrefix?: string;
   customDropFile?: (
     files: FileList | DataTransferItemList,
     insert: (value: InsertAttachmentInfo | InsertAttachmentInfo[]) => void,
@@ -15,10 +17,12 @@ export interface FileDropOptions {
 export default class FileDrop {
   quill: QuillLike;
   customDropFile: FileDropOptions['customDropFile'];
+  attachmentPrefix: string;
 
   constructor(quill: QuillLike, options: FileDropOptions = {}) {
     this.quill = quill;
     this.customDropFile = options.customDropFile;
+    this.attachmentPrefix = options.attachmentPrefix ?? DEFAULT_ATTACHMENT_PREFIX;
     this.handleDrop = this.handleDrop.bind(this);
     this.handlePaste = this.handlePaste.bind(this);
     quill.root.addEventListener('drop', this.handleDrop, false);
@@ -90,7 +94,7 @@ export default class FileDrop {
       this.quill.setSelection(index + 2);
     } else {
       if (!fileInfo.url || !fileInfo.name) return;
-      const displayFileName = ATTACHMENT_PREFIX + fileInfo.name;
+      const displayFileName = this.attachmentPrefix + fileInfo.name;
       const delta: any[] = [
         {
           insert: displayFileName,

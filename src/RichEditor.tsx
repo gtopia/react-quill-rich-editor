@@ -349,12 +349,12 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
       clipboard: { pastePlainText },
     };
     if (fileDrop && customDropFile) {
-      opts.fileDrop = { customDropFile };
+      opts.fileDrop = { customDropFile, attachmentPrefix: locale.file };
     } else if (imageDrop) {
       opts.imageDrop = { customDropImage };
     }
     return opts;
-  }, [allHandlers, customDropFile, customDropImage, fileDrop, imageDrop, pastePlainText, toolbarNode]);
+  }, [allHandlers, customDropFile, customDropImage, fileDrop, imageDrop, locale.file, pastePlainText, toolbarNode]);
 
   const syncTooltipAttributes = useCallback(() => {
     const root = rootRef.current;
