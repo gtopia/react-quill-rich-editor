@@ -4,21 +4,17 @@ English | [简体中文](./README.md)
 
 A React rich text editor built on **Quill 1.3.7**, packaged as a single-component library with a complete directory layout, build pipeline, type definitions, and lightweight UI dependencies.
 
-## Dependency Policy
+## When to Use
 
-| Dependency | Version Policy | Notes |
-| --- | --- | --- |
-| `quill` | **Pinned to `1.3.7`** | Core dependency; no caret / tilde ranges. Any upgrade requires separate evaluation and approval |
-| `@floating-ui/react` | `^0.27.20` | Accessible Tooltip / Popover positioning |
-| `react` / `react-dom` | `>=18` (peer) | Implemented with hooks + `forwardRef` + `useImperativeHandle` |
-
-Icons are inline SVG and styles are plain CSS with custom properties for theming, with no heavyweight UI kit or iconfont dependency.
+Use this editor when content requires richer formatting and media capabilities than a plain textarea: typography, emoji, images, videos, attachments, links, and more.
 
 ## Installation
 
 ```bash
 npm install rich-editor quill@1.3.7
 ```
+
+## Basic Usage
 
 ```tsx
 import { useState } from 'react';
@@ -31,7 +27,438 @@ export function App() {
 }
 ```
 
-## Scripts
+`value` enables controlled mode: every change is reported through `onChange` with the latest HTML. For uncontrolled mode, pass `defaultValue` instead. To persist content, use the first `html` argument of `onChange` or call `ref.current.getEditor().getHTML()`.
+
+## Common Recipes
+
+### Custom Toolbar
+
+`toolbar` is a two-dimensional array; each inner array is rendered as a group. Pass `[]` to hide the toolbar.
+
+```tsx
+<RichEditor
+  toolbar={[
+    ['link', 'bold', 'italic', 'underline'],
+    ['size'],
+    ['color'],
+    [{ align: '' }, { align: 'center' }, { align: 'right' }],
+    [{ list: 'ordered' }, { list: 'bullet' }],
+    ['emoji'],
+    ['image'],
+    ['clean', 'formatPainter'],
+  ]}
+/>
+```
+
+This is also the default toolbar. See [Toolbar Items](#toolbar-items) for all available entries.
+
+### Custom Font Sizes and Colors
+
+```tsx
+<RichEditor
+  toolbar={[
+    [{ size: ['32px', '24px', '18px', '16px', '14px', '12px'] }],
+    [{ color: ['#000000', '#E53333', '#337FE5'] }],
+    [{ background: ['#ffffff', '#FFE500', '#60D978'] }],
+  ]}
+/>
+```
+
+When no array is supplied, the built-in palettes and size list are used. Font size is emitted as an inline `font-size` via the `customAttr` format.
+
+### Custom Emoji Packs
+
+The built-in picker provides 401 native Unicode emojis (ordered by popularity and theme, searchable by Chinese alias). They are written as plain text in Delta/HTML, so they can be stored and searched directly on the backend. `customEmoji` adds custom image emoji tabs:
+
+```tsx
+<RichEditor
+  customEmoji={[
+    {
+      name: 'Team',
+      data: [
+        { title: 'Thumbs up', url: 'https://example.com/assets/like.png' },
+        { title: 'Party', url: 'https://example.com/assets/party.png', className: 'my-emoji' },
+      ],
+    },
+  ]}
+/>
+```
+
+Built-in emojis insert plain Unicode text; `customEmoji` images are inserted as separate embeds.
+
+### Inserting Predefined Values (Including Non-editable Text)
+
+```tsx
+<RichEditor
+  toolbar={[['bold'], ['phrases'], ['signature']]}
+  customInsertValue={{
+    phrases: {
+      title: 'Phrases',
+      showSearch: true,
+      searchPlaceholder: 'Search phrases',
+      option: [
+        { title: 'Welcome', value: 'Welcome! We will reply shortly.' },
+        { title: 'Follow up', value: 'We will contact you later.', editable: false },
+      ],
+    },
+    signature: {
+      title: 'Signature',
+      className: 'my-signature-btn',
+      editable: false,
+      option: [{ title: 'Auto signature', value: '[System signature]' }],
+    },
+  }}
+/>
+```
+
+Text inserted with `editable: false` is tagged with `customAttr: { editable: false }`. Option-level `editable` takes precedence over module-level `editable`.
+
+### Extending Hyperlinks (Including Async Resolution)
+
+```tsx
+<RichEditor
+  toolbar={[['link', 'crmLink', 'asyncLink', 'bold']]}
+  customLink={{
+    crmLink: {
+      title: 'Insert ticket link',
+      className: 'my-crm-btn',
+      url: 'https://example.com/tickets',
+    },
+    asyncLink: {
+      title: 'Resolve link asynchronously',
+      url: (setUrl, prevUrl) => {
+        fetch('/api/link', { method: 'POST' })
+          .then((res) => res.json())
+          .then((data) => setUrl(data.url));
+      },
+    },
+  }}
+/>
+```
+
+When `url` is a function, its first argument is the callback that applies the link, and its second argument is the existing link URL on the selected text.
+
+### Custom Image Insertion
+
+By default, clicking the image button opens a dialog and embeds locally selected images as Data URLs (which are large; production apps should upload to a server). Provide `customInsertImage` to take over:
+
+```tsx
+<RichEditor
+  customInsertImage={(insert) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/png,image/jpeg';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const form = new FormData();
+      form.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: form });
+      const data = await res.json();
+      insert({ src: data.url, width: data.width, height: data.height });
+    };
+    input.click();
+  }}
+/>
+```
+
+`insert` accepts a single `InsertImageInfo` or an array. Set `insertImageModalVisible={false}` to skip the dialog and call `customInsertImage` directly.
+
+### Custom Image Drag-and-Drop / Paste
+
+```tsx
+<RichEditor
+  imageDrop
+  customDropImage={(files, insert) => {
+    const list = Array.from(files as FileList);
+    Promise.all(list.map(uploadImage)).then((results) => insert(results));
+  }}
+/>
+```
+
+With `imageDrop` enabled, dropped or pasted images invoke `customDropImage`; without it, images are embedded as Data URLs. `imageDrop` is ignored when `fileDrop` is enabled.
+
+### Custom Video Insertion
+
+```tsx
+<RichEditor
+  videoTagAttrs={{ width: 400, height: 270, controls: true }}
+  customInsertVideo={(insert) => {
+    // Upload a local video or resolve a playback URL, then call insert
+    insert({ src: 'https://example.com/media/demo.mp4' });
+  }}
+/>
+```
+
+Once `customInsertVideo` is provided, the video dialog offers both "Local video" and "Video link" options; otherwise only a video URL can be entered.
+
+### Custom Attachment Insertion
+
+```tsx
+<RichEditor
+  customInsertAttachment={(insert) => {
+    insert({ type: 'other', url: 'https://example.com/files/report.pdf', name: 'report.pdf' });
+  }}
+/>
+```
+
+Attachments are inserted as links with `data-ql-link-type="attachment"`, `download`, and `contenteditable="false"`. Their display text prefix comes from `locale.file` (`[文件] ` in Simplified Chinese, `[File] ` in English). Set `insertAttachmentModalVisible={false}` to skip the dialog.
+
+### Custom File Drag-and-Drop / Paste
+
+```tsx
+<RichEditor
+  fileDrop
+  customDropFile={(files, insert) => {
+    // files: FileList | DataTransferItemList
+    // Upload and report items by type: video / image use src, other uses url + name
+    insert([
+      { type: 'other', url: 'https://example.com/files/a.pdf', name: 'a.pdf' },
+      { type: 'image', src: 'https://example.com/images/b.png' },
+    ]);
+  }}
+/>
+```
+
+`fileDrop` must be paired with `customDropFile`. When inserting multiple items of mixed types in one call, they are ordered **video → image → other**. The attachment prefix matches toolbar insertion and also comes from `locale.file`.
+
+### Resizing, `<font>` Tags, and Plain-text Paste
+
+```tsx
+<RichEditor
+  resizable
+  supportFontTag
+  pastePlainText
+  defaultValue={'<font color="#f00" size="3">Legacy font tag</font>'}
+/>
+```
+
+- `resizable`: allows CSS `resize` on the editor container.
+- `supportFontTag`: converts `<font color size face>` tags to `<span style>`; `size` 1–7 maps to 12/13/16/18/24/32/48px, with invalid values falling back to 14px. Disabled by default.
+- `pastePlainText`: pastes rich content as plain text.
+
+### Localization and Popup Container
+
+```tsx
+import RichEditor, { enUS, zhTW } from 'rich-editor';
+
+<RichEditor locale={enUS} placeholder="Start writing..." />;
+<RichEditor locale={zhTW} />;
+// Override only selected strings
+<RichEditor locale={{ placeholder: 'Type here...' }} />;
+```
+
+The default locale is `zhCN`; `zhTW` and `enUS` are also exported. Popovers and modals mount to `document.body` by default; use `getPopupContainer` if you need to anchor them inside a scrollable container.
+
+## API
+
+### Props (`RichEditorProps`)
+
+#### Content, Appearance, and State
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled HTML content | `string` | - |
+| `defaultValue` | Initial HTML content (uncontrolled) | `string` | - |
+| `placeholder` | Placeholder shown when empty | `string` | `locale.placeholder` (`请输入内容`) |
+| `className` | Extra class on the root container | `string` | - |
+| `style` | Inline style on the root container | `CSSProperties` | - |
+| `prefixCls` | Additional custom class on the root element | `string` | - |
+| `readOnly` | Read-only mode | `boolean` | `false` |
+| `tabIndex` | `tabindex` of the editable area | `number` | - |
+| `loading` | Show loading overlay | `boolean` | `false` |
+| `resizable` | Allow drag-to-resize | `boolean` | `false` |
+| `locale` | Locale pack; partial overrides are supported | `Partial<RichEditorLocale>` | `zhCN` |
+| `bounds` | Element or selector bounding Quill tooltips/popovers | `HTMLElement \| string \| null` | Component root |
+| `scrollingContainer` | Quill scrolling container | `HTMLElement \| string \| null` | - |
+| `getPopupContainer` | Parent node for popovers and modals | `(triggerNode: HTMLElement) => HTMLElement` | `() => document.body` |
+| `popoverPlacement` | Placement of toolbar Popovers | `Placement` | `'top'` |
+| `tooltipPlacement` | Placement of toolbar Tooltips | `Placement` | `'bottom'` |
+
+`Placement` accepts: `'top'`, `'top-start'`, `'top-end'`, `'bottom'`, `'bottom-start'`, `'bottom-end'`, `'left'`, `'left-start'`, `'left-end'`, `'right'`, `'right-start'`, `'right-end'`.
+
+#### Toolbar and Extensions
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `toolbar` | Toolbar groups; pass `[]` to hide the toolbar | `ToolbarItem[][]` | Default toolbar (see above) |
+| `customEmoji` | Custom image emoji groups added as extra tabs in the emoji picker | `CustomEmojiGroup[]` | `[]` |
+| `customLink` | Custom hyperlink toolbar buttons | `Record<string, CustomLinkConfig>` | `{}` |
+| `customInsertValue` | Custom toolbar items that insert predefined values | `Record<string, CustomInsertValueConfig>` | `{}` |
+| `supportFontTag` | Convert `<font>` tags into `<span style>` | `boolean` | `false` |
+| `pastePlainText` | Paste rich content as plain text | `boolean` | `false` |
+
+#### Images, Videos, and Attachments
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `imageDrop` | Enable image drag-and-drop / paste; ignored when `fileDrop` is enabled | `boolean` | `false` |
+| `fileDrop` | Enable file drag-and-drop / paste; requires `customDropFile`; overrides `imageDrop` | `boolean` | `false` |
+| `customDropImage` | Custom image upload for drag-and-drop / paste; effective when `imageDrop` is `true` | `(files: FileList \| DataTransferItemList, insert: InsertCallback<InsertImageInfo>) => void` | - |
+| `customDropFile` | Custom file upload for drag-and-drop / paste; effective when `fileDrop` is `true` | `(files: FileList \| DataTransferItemList, insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
+| `customInsertImage` | Custom image chooser for the image dialog / toolbar button | `(insert: InsertCallback<InsertImageInfo>) => void` | - |
+| `customInsertVideo` | Custom video insertion flow; enables the "Local video" option in the video dialog | `(insert: InsertCallback<InsertVideoInfo>) => void` | - |
+| `customInsertAttachment` | Custom attachment chooser for the attachment dialog | `(insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
+| `insertImageModalVisible` | Show the confirmation dialog before inserting an image; `false` calls `customInsertImage` directly | `boolean` | `true` |
+| `insertAttachmentModalVisible` | Show the confirmation dialog before inserting an attachment; `false` calls `customInsertAttachment` directly | `boolean` | `true` |
+| `insertImageTip` | Tip under the image dialog action; `true` uses the locale default | `boolean \| ReactNode` | `true` |
+| `insertAttachmentTip` | Tip under the attachment dialog action | `ReactNode` | - |
+| `insertVideoTip` | Tip under the local video dialog action; `true` uses the locale default | `boolean \| ReactNode` | `true` |
+| `insertLinkTip` | Tip under the link dialog input | `ReactNode` | - |
+| `videoTagAttrs` | Extra attributes for inserted `<video>` elements (e.g. `width`, `height`, `poster`, `controls`) | `Record<string, string \| number \| boolean>` | - |
+
+`InsertCallback<T>` is `(value: T | T[]) => void`, so every custom insertion callback accepts either one item or an array.
+
+#### Events
+
+| Prop | Description | Type |
+| --- | --- | --- |
+| `onChange` | Fired when content changes; the first argument is sanitized HTML | `(html: string, delta: Delta, source: Sources, editor: UnprivilegedEditor) => void` |
+| `onSelectionChange` | Fired when the selection changes | `(range: RangeStatic \| null, source: Sources, editor: UnprivilegedEditor) => void` |
+| `onFocus` | Fired when the editor gains focus | `(range: RangeStatic \| null, source: Sources, editor: UnprivilegedEditor) => void` |
+| `onBlur` | Fired when the editor loses focus | `(range: RangeStatic \| null, source: Sources, editor: UnprivilegedEditor) => void` |
+| `onClickToolbarBtn` | Fired on toolbar clicks; return `false` to cancel the action. Values: `'link'`, `'image'`, `'video'`, `'attachment'` | `(action: string) => boolean \| void` |
+| `onError` | Error notification handler; defaults to a built-in toast. Pass a no-op to silence | `(message: string) => void` |
+| `onKeyPress` | Fired after a key is pressed and released | `(event: KeyboardEvent<HTMLDivElement>) => void` |
+| `onKeyDown` | Fired when a key is pressed down | `(event: KeyboardEvent<HTMLDivElement>) => void` |
+| `onKeyUp` | Fired when a key is released | `(event: KeyboardEvent<HTMLDivElement>) => void` |
+
+### Toolbar Items
+
+| Item | Description |
+| --- | --- |
+| `'link'` | Insert / edit hyperlink |
+| `'bold'` / `'italic'` / `'underline'` / `'strike'` | Bold / italic / underline / strikethrough |
+| `'color'` / `'background'` | Text color / background color; customize with `{ color: ['#000', '#f00'] }` or `{ background: [...] }` |
+| `'size'` | Font size; customize with `{ size: ['32px', '16px', '14px'] }` |
+| `{ align: '' \| 'center' \| 'right' \| 'justify' }` | Align left / center / right / justify |
+| `{ list: 'ordered' \| 'bullet' }` | Ordered / bulleted list |
+| `{ script: 'super' \| 'sub' }` | Superscript / subscript |
+| `{ indent: '+1' \| '-1' }` | Increase / decrease indent |
+| `{ direction: 'rtl' \| 'ltr' }` | Text direction |
+| `'blockquote'` / `'code-block'` | Blockquote / code block |
+| `'emoji'` | Emoji picker (built-in Unicode emojis + `customEmoji` groups) |
+| `'image'` / `'video'` / `'attachment'` | Insert image / video / attachment |
+| `'clean'` / `'formatPainter'` | Clear formatting / format painter |
+| Keys of `customLink` | Custom hyperlink buttons |
+| Keys of `customInsertValue` | Custom predefined-value buttons |
+
+### Methods
+
+Access `RichEditorRef` through `ref`:
+
+```tsx
+import { useRef } from 'react';
+import RichEditor, { type RichEditorRef } from 'rich-editor';
+
+function Example() {
+  const editorRef = useRef<RichEditorRef>(null);
+  return (
+    <>
+      <RichEditor ref={editorRef} />
+      <button onClick={() => editorRef.current?.focus()}>Focus</button>
+      <button onClick={() => console.log(editorRef.current?.getEditor().getHTML())}>Read HTML</button>
+    </>
+  );
+}
+```
+
+**RichEditorRef**
+
+| Method | Description |
+| --- | --- |
+| `focus()` | Focus the editor |
+| `blur()` | Blur the editor |
+| `getEditor()` | Returns the Quill instance. Do not cache it or mutate its internal state directly, as that can desynchronize it from React's controlled value; call read methods on demand |
+
+**`editor` argument of `onChange` / `onFocus` / `onBlur` / `onSelectionChange` (`UnprivilegedEditor`)**
+
+| Method | Description |
+| --- | --- |
+| `getLength()` | Returns content length in characters (including the trailing newline) |
+| `getText(index?, length?)` | Returns plain text (ends with a newline) |
+| `getHTML()` | Returns sanitized HTML without `contenteditable` attributes; use this when persisting content |
+| `getRawHTML()` | Returns sanitized raw HTML (preserving attributes such as `contenteditable`) |
+| `getContents()` | Returns the full content as a Quill Delta |
+| `getSelection()` | Returns `{ index, length }`, or `null` when unfocused |
+| `getBounds(index, length?)` | Returns pixel position and dimensions relative to the editor container |
+| `isEmptyContents()` | Checks whether the content contains only whitespace (spaces, newlines, tabs) |
+
+**Common methods on the Quill instance returned by `getEditor()`**
+
+In addition to the read-only accessors above, the Quill instance provides `deleteText(index, length)`, `insertText(index, text, formats?)`, `insertEmbed(index, type, value)`, `format(name, value)`, `formatText(range, name, value)`, `setSelection(range)`, `setContents(delta)`, and more. See the [Quill API docs](https://quilljs.com/docs/api/) for details. `getHTML()`, `getRawHTML()`, and `isEmptyContents()` are convenience methods attached by this component.
+
+### Data Types
+
+```ts
+interface CustomEmojiGroup {
+  name: string;                 // Tab label
+  data: Array<{
+    title: string;              // Tooltip and alt text
+    url: string;                // Image URL
+    className?: string;
+  }>;
+}
+
+interface CustomLinkConfig {
+  url: string | ((callback: (url: string) => void, prevValue?: string) => void);
+  title?: string;
+  className?: string;
+}
+
+interface CustomInsertValueConfig {
+  title?: string;
+  className?: string;
+  editable?: boolean;           // Defaults to true
+  showSearch?: boolean;         // Defaults to false
+  searchPlaceholder?: string;
+  option?: Array<{ title: string; value: string; editable?: boolean }>;
+}
+
+interface InsertImageInfo {
+  src: string;
+  width?: number | string;
+  height?: number | string;
+  [key: string]: unknown;
+}
+
+interface InsertVideoInfo {
+  src: string;
+  [key: string]: unknown;
+}
+
+interface InsertAttachmentInfo {
+  url?: string;                 // Required when type is 'other'
+  src?: string;                 // Required when type is 'image' | 'video'
+  name?: string;                // Required when type is 'other'
+  type?: 'video' | 'image' | 'other' | string;
+  [key: string]: unknown;
+}
+```
+
+### Exports
+
+```ts
+import RichEditor, { Quill, zhCN, zhTW, enUS } from 'rich-editor';
+import type {
+  RichEditorProps, RichEditorRef, RichEditorLocale, ToolbarItem, Placement,
+  EmojiItem, CustomEmojiGroup, CustomLinkConfig, CustomInsertValueConfig,
+  CustomInsertValueOption, InsertImageInfo, InsertVideoInfo,
+  InsertAttachmentInfo, InsertCallback, UnprivilegedEditor,
+} from 'rich-editor';
+```
+
+## Dependency Policy
+
+| Dependency | Version Policy | Notes |
+| --- | --- | --- |
+| `quill` | **Pinned to `1.3.7`** | Core dependency; no caret / tilde ranges. Any upgrade requires separate evaluation and approval |
+| `@floating-ui/react` | `^0.27.20` | Accessible Tooltip / Popover positioning |
+| `react` / `react-dom` | `>=18` (peer) | Implemented with hooks + `forwardRef` + `useImperativeHandle` |
+
+Icons are inline SVG and styles are plain CSS with custom properties for theming, with no heavyweight UI kit or iconfont dependency.
+
+## Local Development
 
 ```bash
 npm run dev        # Start the local demo (http://127.0.0.1:5173)
@@ -54,22 +481,11 @@ src/
   modules/                  fileDrop / imageDrop / plainClipboard modules
   components/               Toolbar, Icon, Tooltip, Popover, Modal, Spin, Toast
   locale/                   zh_CN / zh_TW / en_US and types
-  data/                     Built-in emoji list (Chinese aliases → Unicode mapping)
+  data/                     Built-in emoji list (Chinese aliases → Unicode)
   styles/index.css          Complete stylesheet (themeable via CSS variables)
 test/                       Unit and component tests
 demo/                       Vite interactive demo
 ```
-
-## Main API
-
-`RichEditorProps` provides: `value` / `defaultValue` / `placeholder` / `toolbar` / `customEmoji` / `customLink` / `customInsertValue` / `supportFontTag` / `pastePlainText` / `imageDrop` / `fileDrop` / `customDropImage` / `customDropFile` / `customInsertImage` / `customInsertVideo` / `customInsertAttachment` / `insertImageModalVisible` / `insertAttachmentModalVisible` / `insertImageTip` / `insertAttachmentTip` / `insertVideoTip` / `insertLinkTip` / `videoTagAttrs` / `loading` / `resizable` / `readOnly` / `popoverPlacement` / `tooltipPlacement` / `getPopupContainer` / `onClickToolbarBtn` / `onChange` / `onSelectionChange` / `onFocus` / `onBlur` / `onKeyPress` / `onKeyDown` / `onKeyUp`.
-
-Additional API:
-
-- `locale?: Partial<RichEditorLocale>` — Pass a locale pack directly, defaults to `zhCN`; `zhCN` / `zhTW` / `enUS` are also exported.
-- `onError?: (message: string) => void` — Custom error notifications; defaults to the built-in lightweight Toast.
-- `ref: RichEditorRef` — Exposes `focus()` / `blur()` / `getEditor()`.
-- Named export `Quill` for registering custom Blots.
 
 ## Implementation Notes
 
