@@ -1,0 +1,81 @@
+import { createRef } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import RichEditor from '../src';
+import type { RichEditorRef } from '../src';
+import { zhTW } from '../src/locale';
+
+describe('editor flows after composition refactor', () => {
+  it('submits a link from the link modal and resets the input prefix', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(<RichEditor ref={ref} defaultValue="<p>Hello</p>" />);
+    const quill = ref.current!.getEditor();
+    quill.setSelection(0, 5);
+
+    fireEvent.click(container.querySelector('button.ql-link') as HTMLElement);
+    const input = document.querySelector('#rich-editor-link-input') as HTMLInputElement;
+    expect(input.value).toBe('https://');
+    fireEvent.change(input, { target: { value: 'https://example.com/page' } });
+    fireEvent.click(screen.getByText('确定'));
+
+    expect(document.querySelector('.rich-editor-link-modal')).not.toBeInTheDocument();
+    expect(quill.root.innerHTML).toContain('https://example.com/page');
+    expect(quill.getSelection()).toEqual({ index: 0, length: 5 });
+
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('button.ql-link') as HTMLElement);
+    expect((document.querySelector('#rich-editor-link-input') as HTMLInputElement).value).toBe('https://');
+  });
+
+  it('submits a video URL from the video modal', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(<RichEditor ref={ref} toolbar={[['video']]} />);
+    ref.current?.focus();
+
+    fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
+    const input = document.querySelector('.rich-editor-video-url-input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'https://example.com/v.mp4' } });
+    fireEvent.click(screen.getByText('确定'));
+
+    expect(document.querySelector('.rich-editor-video-modal')).not.toBeInTheDocument();
+    expect(ref.current?.getEditor().root.innerHTML).toContain('https://example.com/v.mp4');
+  });
+
+  it('applies saved formats to the next selection with the format painter', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(<RichEditor ref={ref} defaultValue="<p><strong>Hello</strong> world</p>" />);
+    const quill = ref.current!.getEditor();
+    const painter = container.querySelector('.ql-formatPainter') as HTMLElement;
+
+    quill.setSelection(0, 5);
+    fireEvent.click(painter);
+    expect(painter.getAttribute('aria-pressed')).toBe('true');
+
+    act(() => {
+      quill.setSelection(6, 5);
+    });
+    expect(quill.getFormat(6, 5).bold).toBe(true);
+    expect(painter.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('forwards native blur to the onBlur callback', () => {
+    const ref = createRef<RichEditorRef>();
+    const onBlur = vi.fn();
+    render(<RichEditor ref={ref} onBlur={onBlur} />);
+    const quill = ref.current!.getEditor();
+
+    fireEvent.blur(quill.root);
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0][2].getHTML).toBeTypeOf('function');
+  });
+
+  it('wires locale-aware attachmentPrefix into the fileDrop module', () => {
+    const ref = createRef<RichEditorRef>();
+    const customDropFile = vi.fn();
+    render(<RichEditor ref={ref} locale={zhTW} fileDrop customDropFile={customDropFile} />);
+    const quill = ref.current!.getEditor();
+
+    expect(quill.getModule('fileDrop').attachmentPrefix).toBe('[檔案] ');
+    expect(quill.getModule('fileDrop').customDropFile).toBe(customDropFile);
+  });
+});

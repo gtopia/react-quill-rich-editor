@@ -44,7 +44,7 @@ describe('toolbar interaction fixes', () => {
     fireEvent.click(firstEmoji);
 
     expect(quill.root.textContent).toContain('Hello😂');
-    const ops: Array<{ insert: unknown }> = quill.getContents().ops ?? [];
+    const ops = quill.getContents().ops ?? [];
     expect(ops.some((op) => typeof op.insert === 'string' && op.insert.includes('😂'))).toBe(true);
     expect(ops.every((op) => typeof op.insert === 'string')).toBe(true);
   });

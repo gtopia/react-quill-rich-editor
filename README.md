@@ -315,10 +315,10 @@ import RichEditor, { enUS, zhTW } from 'rich-editor';
 
 | 属性 | 说明 | 类型 |
 | --- | --- | --- |
-| `onChange` | 内容变化时的回调，第一个参数为经过安全过滤的 HTML | `(html: string, delta: Delta, source: Sources, editor: UnprivilegedEditor) => void` |
-| `onSelectionChange` | 选区变化时的回调 | `(range: RangeStatic \| null, source: Sources, editor: UnprivilegedEditor) => void` |
-| `onFocus` | 编辑器获得焦点时的回调 | `(range: RangeStatic \| null, source: Sources, editor: UnprivilegedEditor) => void` |
-| `onBlur` | 编辑器失去焦点时的回调 | `(range: RangeStatic \| null, source: Sources, editor: UnprivilegedEditor) => void` |
+| `onChange` | 内容变化时的回调，第一个参数为经过安全过滤的 HTML | `(html: string, delta: Delta, source: EditorSource, editor: UnprivilegedEditor) => void` |
+| `onSelectionChange` | 选区变化时的回调 | `(range: EditorRange \| null, source: EditorSource, editor: UnprivilegedEditor) => void` |
+| `onFocus` | 编辑器获得焦点时的回调 | `(range: EditorRange \| null, source: EditorSource, editor: UnprivilegedEditor) => void` |
+| `onBlur` | 编辑器失去焦点时的回调 | `(range: EditorRange \| null, source: EditorSource, editor: UnprivilegedEditor) => void` |
 | `onClickToolbarBtn` | 点击工具栏按钮的回调；返回 `false` 可阻止对应操作。取值为 `'link'`、`'image'`、`'video'`、`'attachment'` | `(action: string) => boolean \| void` |
 | `onError` | 错误提示回调；默认使用内置轻量 Toast，传入空函数可静默 | `(message: string) => void` |
 | `onKeyPress` | 按键按下并释放后的回调 | `(event: KeyboardEvent<HTMLDivElement>) => void` |
@@ -444,6 +444,7 @@ interface InsertAttachmentInfo {
 import RichEditor, { Quill, zhCN, zhTW, enUS } from 'rich-editor';
 import type {
   RichEditorProps, RichEditorRef, RichEditorLocale, EmojiLanguage, ToolbarItem, Placement,
+  EditorInstance, EditorRange, EditorSource,
   EmojiItem, CustomEmojiGroup, CustomLinkConfig, CustomInsertValueConfig,
   CustomInsertValueOption, InsertImageInfo, InsertVideoInfo,
   InsertAttachmentInfo, InsertCallback, UnprivilegedEditor,
@@ -475,13 +476,14 @@ npm run lint       # ESLint 10 + typescript-eslint
 ```
 src/
   index.ts                  公共入口（仅导出 API）
-  RichEditor.tsx            主组件（hooks 实现）
+  RichEditor.tsx            主组件（状态与编排）
   handlers.ts               Quill 工具栏 handler 工厂（延迟读取最新 context）
+  hooks/                    useQuillContext / useInsertMedia / useLinkTooltip / useFormatters
   types.ts / constants.ts   类型与常量
   quill/                    Quill 1.3.7 的 React 封装及纯工具函数
   formats/                  自定义 Blot（emoji/image/link/size/video）与一次性注册
   modules/                  fileDrop / imageDrop / plainClipboard 模块
-  components/               Toolbar、Icon、Tooltip、Popover、Modal、Spin、Toast
+  components/               Toolbar、EditorModals、Icon、Tooltip、Popover、Modal、Spin、Toast
   locale/                   zh_CN / zh_TW / en_US 及类型
   data/                     内置表情列表（中文别名 → Unicode）
   styles/index.css          完整样式（CSS 变量可主题化）

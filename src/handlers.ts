@@ -1,28 +1,41 @@
 import type { RangeStatic as QuillRange } from 'quill';
 import { Quill } from './quill/mixin';
+import type { QuillInstance } from './quill/mixin';
 import LinkBlot from './formats/link';
-import { DEFAULT_LINK_PREFIX } from './constants';
 import type { RichEditorLocale } from './locale';
-import type { CustomLinkConfig, InsertImageInfo, RichEditorProps } from './types';
+import type { CustomLinkConfig, RichEditorProps } from './types';
 
 export interface Context {
   props: RichEditorProps;
   locale: RichEditorLocale;
-  getEditor: () => any;
+  getEditor: () => QuillInstance;
   reportError: (message: string) => void;
   getCurRange: () => QuillRange | null;
   setCurRange: (range: QuillRange | null) => void;
-  setShowLinkModal: (open: boolean) => void;
-  setShowVideoModal: (open: boolean) => void;
-  setShowImageModal: (open: boolean) => void;
-  setShowAttachmentModal: (open: boolean) => void;
-  setDefaultInputLink: (link: string) => void;
-  setLinkModalTitle: (title: string) => void;
+  openLinkModal: (value?: string, fromAction?: boolean) => void;
+  openVideoModal: () => void;
+  openImageModal: () => void;
+  openAttachmentModal: () => void;
   pickLocalImage: () => void;
   pickLocalFile: () => void;
-  pickLocalVideo: () => void;
-  insertVideo: (rangeIndex: number, attrs: Record<string, unknown>) => void;
-  insertImage: (info: InsertImageInfo) => void;
+}
+
+interface EmojiPayload {
+  type?: string;
+  unicode?: string;
+  alt?: string;
+  src?: string;
+  width?: number;
+  height?: number;
+}
+
+interface InsertValuePayload {
+  value?: string;
+  editable?: boolean;
+}
+
+function getFallbackRange(quill: QuillInstance): QuillRange {
+  return quill.getSelection(true) ?? { index: Math.max(0, quill.getLength() - 1), length: 0 };
 }
 
 /** Builds Quill toolbar handlers that read the latest context lazily when invoked. */
@@ -30,7 +43,7 @@ export function createHandlers(getCtx: () => Context) {
   return {
     link: (value?: string, fromAction?: boolean) => {
       const ctx = getCtx();
-      const { props, locale, getEditor, reportError, setCurRange, setShowLinkModal, setDefaultInputLink, setLinkModalTitle } = ctx;
+      const { props, locale, getEditor, reportError, setCurRange, openLinkModal } = ctx;
       if (props.onClickToolbarBtn?.('link') === false) return;
 
       const quill = getEditor();
@@ -44,24 +57,21 @@ export function createHandlers(getCtx: () => Context) {
       if (link && link.domNode.dataset.qlLinkType === 'attachment') return;
 
       setCurRange(range);
-      setDefaultInputLink(fromAction ? value || DEFAULT_LINK_PREFIX : DEFAULT_LINK_PREFIX);
-      setLinkModalTitle(fromAction ? locale.editLink : locale.insertLink);
-      setShowLinkModal(true);
+      openLinkModal(value, fromAction);
     },
     video: () => {
       const ctx = getCtx();
       if (ctx.props.onClickToolbarBtn?.('video') === false) return;
       const quill = ctx.getEditor();
       ctx.setCurRange(quill.getSelection());
-      ctx.setShowVideoModal(true);
+      ctx.openVideoModal();
     },
     emoji: (serialized: string) => {
-      const { getEditor } = getCtx();
-      const quill = getEditor();
+      const quill = getCtx().getEditor();
       // Clicking the toolbar popover blurs the editor; restore its last selection.
-      const range = quill.getSelection(true) ?? { index: Math.max(0, quill.getLength() - 1), length: 0 };
+      const range = getFallbackRange(quill);
       try {
-        const value = JSON.parse(serialized);
+        const value = JSON.parse(serialized) as EmojiPayload;
         if (value.type === 'customEmoji') {
           quill.insertEmbed(range.index, 'emoji', {
             type: 'customEmoji',
@@ -89,7 +99,7 @@ export function createHandlers(getCtx: () => Context) {
       if (ctx.props.insertImageModalVisible === false) {
         ctx.pickLocalImage();
       } else {
-        ctx.setShowImageModal(true);
+        ctx.openImageModal();
       }
     },
     attachment: () => {
@@ -100,12 +110,11 @@ export function createHandlers(getCtx: () => Context) {
       if (ctx.props.insertAttachmentModalVisible === false) {
         ctx.pickLocalFile();
       } else {
-        ctx.setShowAttachmentModal(true);
+        ctx.openAttachmentModal();
       }
     },
     clean: () => {
-      const { getEditor } = getCtx();
-      const quill = getEditor();
+      const quill = getCtx().getEditor();
       const range = quill.getSelection();
       if (range == null) return;
       if (range.length === 0) {
@@ -123,15 +132,14 @@ export function createHandlers(getCtx: () => Context) {
     // Handled by the React Toolbar; registered so Quill's toolbar does not call format().
     formatPainter: () => {},
     customInsertValue: (serialized: string) => {
-      const { getEditor } = getCtx();
-      const quill = getEditor();
-      const range = quill.getSelection(true) ?? { index: Math.max(0, quill.getLength() - 1), length: 0 };
+      const quill = getCtx().getEditor();
+      const range = getFallbackRange(quill);
       try {
-        const value = JSON.parse(serialized);
+        const value = JSON.parse(serialized) as InsertValuePayload;
         if (value.editable === false) {
-          quill.insertText(range.index, value.value, { customAttr: { editable: false } });
+          quill.insertText(range.index, value.value ?? '', { customAttr: { editable: false } });
         } else {
-          quill.insertText(range.index, value.value);
+          quill.insertText(range.index, value.value ?? '');
         }
         quill.setSelection(range.index + String(value.value ?? '').length);
       } catch {
@@ -146,8 +154,7 @@ export function buildCustomLinkHandlers(customLink: Record<string, CustomLinkCon
   const handlers: Record<string, (...args: any[]) => void> = {};
   for (const moduleName of Object.keys(customLink)) {
     handlers[`${moduleName}Entry`] = () => {
-      const ctx = getCtx();
-      const { getEditor, locale, reportError } = ctx;
+      const { getEditor, locale, reportError } = getCtx();
       const quill = getEditor();
       const range = quill.getSelection();
       if (!range || range.length === 0) {

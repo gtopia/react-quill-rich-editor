@@ -3,6 +3,14 @@ import { deepEqual } from '../utils/deepEqual';
 import { formatOutputHTML, isEmptyDelta, xssFilter } from '../utils/sanitize';
 import type { UnprivilegedEditor } from '../types';
 
+/** Public Quill instance exposed via `RichEditorRef.getEditor()`. */
+export interface EditorInstance extends Quill {
+  getHTML(): string;
+  getRawHTML(): string;
+  isEmptyContents(): boolean;
+}
+
+/** Internal Quill instance with runtime modules and extension hooks. */
 export type QuillInstance = any;
 
 /** Creates a Quill instance with the RichEditor output helpers attached. */

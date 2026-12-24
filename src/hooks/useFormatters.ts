@@ -1,0 +1,36 @@
+import { useCallback } from 'react';
+import { DEFAULT_FONT_SIZE } from '../constants';
+import type { QuillInstance } from '../quill/mixin';
+
+/** Formatting helpers wired to the toolbar color, background and size pickers. */
+export function useFormatters(getEditor: () => QuillInstance) {
+  const applyFormat = useCallback(
+    (name: string, value: unknown) => {
+      const quill = getEditor();
+      quill?.format(name, value);
+      quill?.focus();
+    },
+    [getEditor],
+  );
+
+  const formatColor = useCallback((color: string) => applyFormat('color', color), [applyFormat]);
+  const formatBackground = useCallback((color: string) => applyFormat('background', color), [applyFormat]);
+  const formatFontSize = useCallback((size: string) => applyFormat('customAttr', { fontSize: size }), [applyFormat]);
+
+  const getCurrentSize = useCallback((): string | null => {
+    const quill = getEditor();
+    if (!quill) return null;
+    const formats = quill.getFormat();
+    const customAttr = formats?.customAttr;
+    if (!customAttr) return DEFAULT_FONT_SIZE;
+    if (Array.isArray(customAttr)) {
+      if (!customAttr.length) return DEFAULT_FONT_SIZE;
+      const first = customAttr[0]?.fontSize;
+      return customAttr.every((item: any) => item?.fontSize === first) ? first : null;
+    }
+    if (typeof customAttr === 'object') return customAttr.fontSize || DEFAULT_FONT_SIZE;
+    return null;
+  }, [getEditor]);
+
+  return { formatColor, formatBackground, formatFontSize, getCurrentSize };
+}

@@ -315,10 +315,10 @@ The default locale is `zhCN`; `zhTW` and `enUS` are also exported. Popovers and 
 
 | Prop | Description | Type |
 | --- | --- | --- |
-| `onChange` | Fired when content changes; the first argument is sanitized HTML | `(html: string, delta: Delta, source: Sources, editor: UnprivilegedEditor) => void` |
-| `onSelectionChange` | Fired when the selection changes | `(range: RangeStatic \| null, source: Sources, editor: UnprivilegedEditor) => void` |
-| `onFocus` | Fired when the editor gains focus | `(range: RangeStatic \| null, source: Sources, editor: UnprivilegedEditor) => void` |
-| `onBlur` | Fired when the editor loses focus | `(range: RangeStatic \| null, source: Sources, editor: UnprivilegedEditor) => void` |
+| `onChange` | Fired when content changes; the first argument is sanitized HTML | `(html: string, delta: Delta, source: EditorSource, editor: UnprivilegedEditor) => void` |
+| `onSelectionChange` | Fired when the selection changes | `(range: EditorRange \| null, source: EditorSource, editor: UnprivilegedEditor) => void` |
+| `onFocus` | Fired when the editor gains focus | `(range: EditorRange \| null, source: EditorSource, editor: UnprivilegedEditor) => void` |
+| `onBlur` | Fired when the editor loses focus | `(range: EditorRange \| null, source: EditorSource, editor: UnprivilegedEditor) => void` |
 | `onClickToolbarBtn` | Fired on toolbar clicks; return `false` to cancel the action. Values: `'link'`, `'image'`, `'video'`, `'attachment'` | `(action: string) => boolean \| void` |
 | `onError` | Error notification handler; defaults to a built-in toast. Pass a no-op to silence | `(message: string) => void` |
 | `onKeyPress` | Fired after a key is pressed and released | `(event: KeyboardEvent<HTMLDivElement>) => void` |
@@ -444,6 +444,7 @@ interface InsertAttachmentInfo {
 import RichEditor, { Quill, zhCN, zhTW, enUS } from 'rich-editor';
 import type {
   RichEditorProps, RichEditorRef, RichEditorLocale, EmojiLanguage, ToolbarItem, Placement,
+  EditorInstance, EditorRange, EditorSource,
   EmojiItem, CustomEmojiGroup, CustomLinkConfig, CustomInsertValueConfig,
   CustomInsertValueOption, InsertImageInfo, InsertVideoInfo,
   InsertAttachmentInfo, InsertCallback, UnprivilegedEditor,
@@ -475,13 +476,14 @@ npm run lint       # ESLint 10 + typescript-eslint
 ```
 src/
   index.ts                  Public entry point (API exports only)
-  RichEditor.tsx            Main component (hooks implementation)
+  RichEditor.tsx            Main component (state and composition)
   handlers.ts               Quill toolbar handler factory (reads latest context lazily)
+  hooks/                    useQuillContext / useInsertMedia / useLinkTooltip / useFormatters
   types.ts / constants.ts   Types and constants
   quill/                    React wrapper for Quill 1.3.7 and pure utilities
   formats/                  Custom Blots (emoji/image/link/size/video) and one-time registration
   modules/                  fileDrop / imageDrop / plainClipboard modules
-  components/               Toolbar, Icon, Tooltip, Popover, Modal, Spin, Toast
+  components/               Toolbar, EditorModals, Icon, Tooltip, Popover, Modal, Spin, Toast
   locale/                   zh_CN / zh_TW / en_US and types
   data/                     Built-in emoji list (Chinese aliases → Unicode)
   styles/index.css          Complete stylesheet (themeable via CSS variables)

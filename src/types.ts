@@ -1,6 +1,14 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
-import type { Delta, RangeStatic as QuillRange, Sources } from 'quill';
+import type { Delta } from 'quill';
 import type { RichEditorLocale } from './locale';
+import type { EditorInstance } from './quill/mixin';
+
+export interface EditorRange {
+  index: number;
+  length: number;
+}
+
+export type EditorSource = 'api' | 'user' | 'silent';
 
 export type Placement =
   | 'top'
@@ -17,11 +25,9 @@ export type Placement =
   | 'right-end';
 
 export interface EmojiItem {
-  id?: number;
-  className?: string;
   title: string;
   url?: string;
-  unicode?: string;
+  className?: string;
 }
 
 export interface CustomEmojiGroup {
@@ -82,7 +88,7 @@ export type ToolbarItem =
   | { size: string[] }
   | { color: string[] }
   | { background: string[] }
-  | Record<string, any>;
+  | Record<string, unknown>;
 
 export interface UnprivilegedEditor {
   getLength(): number;
@@ -90,7 +96,7 @@ export interface UnprivilegedEditor {
   getHTML(): string;
   getRawHTML(): string;
   getContents(): Delta;
-  getSelection(): QuillRange | null;
+  getSelection(): EditorRange | null;
   getBounds(index: number, length?: number): { left: number; top: number; width: number; height: number } | null;
   isEmptyContents(): boolean;
 }
@@ -98,7 +104,7 @@ export interface UnprivilegedEditor {
 export interface RichEditorRef {
   focus: () => void;
   blur: () => void;
-  getEditor: () => any;
+  getEditor: () => EditorInstance;
 }
 
 export interface RichEditorProps {
@@ -174,10 +180,10 @@ export interface RichEditorProps {
   onError?: (message: string) => void;
   /** Called before a toolbar action executes; returning `false` cancels the action. */
   onClickToolbarBtn?: (action: string) => boolean | void;
-  onChange?: (html: string, delta: Delta, source: Sources, editor: UnprivilegedEditor) => void;
-  onSelectionChange?: (range: QuillRange | null, source: Sources, editor: UnprivilegedEditor) => void;
-  onFocus?: (range: QuillRange | null, source: Sources, editor: UnprivilegedEditor) => void;
-  onBlur?: (range: QuillRange | null, source: Sources, editor: UnprivilegedEditor) => void;
+  onChange?: (html: string, delta: Delta, source: EditorSource, editor: UnprivilegedEditor) => void;
+  onSelectionChange?: (range: EditorRange | null, source: EditorSource, editor: UnprivilegedEditor) => void;
+  onFocus?: (range: EditorRange | null, source: EditorSource, editor: UnprivilegedEditor) => void;
+  onBlur?: (range: EditorRange | null, source: EditorSource, editor: UnprivilegedEditor) => void;
   onKeyPress?: (event: KeyboardEvent<HTMLDivElement>) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
   onKeyUp?: (event: KeyboardEvent<HTMLDivElement>) => void;
