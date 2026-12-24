@@ -42,38 +42,26 @@ describe('emoji clipboard conversion', () => {
     registerQuillExtensions();
   });
 
-  it('converts <img class="portrait_icon"> into a Unicode emoji delta', () => {
+  it('converts <img class="portrait_icon"> into plain Unicode text', () => {
     const el = document.createElement('div');
     document.body.appendChild(el);
     const quill = new Quill(el, { theme: 'snow' });
     const delta = quill.clipboard.convert(
       '<p>hi <img class="portrait_icon" data-type="defaultEmoji" data-id="emoticon_emoji_00" alt="[大笑]" src="https://example.com/image.png"></p>',
     );
-    expect(delta.ops).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          insert: expect.objectContaining({ emoji: expect.objectContaining({ type: 'defaultEmoji', unicode: '😄' }) }),
-        }),
-      ]),
-    );
+    expect(delta.ops).toEqual(expect.arrayContaining([{ insert: 'hi 😄' }]));
     expect(JSON.stringify(delta.ops)).not.toContain('example.com/image.png');
     el.remove();
   });
 
-  it('converts native <span class="portrait_icon"> into a Unicode emoji delta', () => {
+  it('parses <span class="portrait_icon"> as plain Unicode text', () => {
     const el = document.createElement('div');
     document.body.appendChild(el);
     const quill = new Quill(el, { theme: 'snow' });
     const delta = quill.clipboard.convert(
       '<p><span class="portrait_icon" data-type="defaultEmoji" data-id="emoticon_emoji_01" alt="[可爱]" data-unicode="🥰">🥰</span></p>',
     );
-    expect(delta.ops).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          insert: expect.objectContaining({ emoji: expect.objectContaining({ type: 'defaultEmoji', unicode: '🥰' }) }),
-        }),
-      ]),
-    );
+    expect(delta.ops).toEqual([{ insert: '🥰' }]);
     el.remove();
   });
 });

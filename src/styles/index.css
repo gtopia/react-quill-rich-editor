@@ -730,14 +730,6 @@
   background: var(--re-hover);
 }
 
-.portrait_icon {
-  display: inline-block;
-  font-size: 20px;
-  line-height: 1;
-  vertical-align: -0.15em;
-  user-select: none;
-}
-
 .custom_icon {
   display: inline-block;
   vertical-align: middle;

@@ -58,20 +58,25 @@ export function createHandlers(getCtx: () => Context) {
     emoji: (serialized: string) => {
       const { getEditor } = getCtx();
       const quill = getEditor();
-      const range = quill.getSelection();
-      if (!range) return;
+      // Clicking the toolbar popover blurs the editor; restore its last selection.
+      const range = quill.getSelection(true) ?? { index: Math.max(0, quill.getLength() - 1), length: 0 };
       try {
         const value = JSON.parse(serialized);
-        quill.insertEmbed(range.index, 'emoji', {
-          type: value.type,
-          alt: value.alt,
-          unicode: value.unicode,
-          src: value.src?.trim(),
-          width: value.width,
-          height: value.height,
-          id: value.id,
-        });
-        quill.setSelection(range.index + 1);
+        if (value.type === 'customEmoji') {
+          quill.insertEmbed(range.index, 'emoji', {
+            type: 'customEmoji',
+            alt: value.alt,
+            src: value.src?.trim(),
+            width: value.width,
+            height: value.height,
+          });
+          quill.setSelection(range.index + 1);
+        } else {
+          const unicode = value.unicode ?? value.alt ?? '';
+          if (!unicode) return;
+          quill.insertText(range.index, unicode);
+          quill.setSelection(range.index + unicode.length);
+        }
       } catch {
         // Ignore malformed emoji payloads.
       }

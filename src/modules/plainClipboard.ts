@@ -20,24 +20,17 @@ export default class PlainClipboard extends Clipboard {
     this.quill = quill;
     this.options = options;
 
-    // Image-based <img class="portrait_icon" data-id="emoticon_emoji_01" alt="[可爱]">
+    // Resolve <img class="portrait_icon" data-id="emoticon_emoji_01" alt="[可爱]"> to plain Unicode text.
     this.addMatcher('img.portrait_icon', (node: HTMLImageElement) => {
       const alt = node.getAttribute('alt') ?? '';
       const id = node.getAttribute('data-id') ?? '';
       const emoji = findEmojiByImageData(alt, id);
-      return new Delta().insert({
-        emoji: { type: 'defaultEmoji', alt, unicode: emoji?.unicode ?? alt, id },
-      });
+      return new Delta().insert(emoji?.unicode ?? alt);
     });
 
-    // Native Unicode <span class="portrait_icon" data-unicode="😄">
+    // Strip wrapper attributes from <span class="portrait_icon">😄</span>.
     this.addMatcher('span.portrait_icon', (node: HTMLSpanElement) => {
-      const alt = node.getAttribute('alt') ?? '';
-      const id = node.getAttribute('data-id') ?? '';
-      const unicode = node.getAttribute('data-unicode') ?? node.textContent ?? '';
-      return new Delta().insert({
-        emoji: { type: 'defaultEmoji', alt, unicode, id },
-      });
+      return new Delta().insert(node.getAttribute('data-unicode') ?? node.textContent ?? '');
     });
 
     const customImgMatcher = (node: HTMLImageElement) =>

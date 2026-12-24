@@ -22,24 +22,7 @@ describe('Quill extension registration', () => {
     expect(Quill.import('modules/clipboard')).toBeTruthy();
   });
 
-  it('creates emoji nodes with native Unicode content', () => {
-    const node = EmojiBlot.create({
-      type: 'defaultEmoji',
-      alt: '[大笑]',
-      unicode: '😄',
-      id: 'emoticon_emoji_00',
-    }) as HTMLElement;
-    expect(node.getAttribute('class')).toBe('portrait_icon');
-    expect(node.getAttribute('contenteditable')).toBe('false');
-    expect(node.getAttribute('data-id')).toBe('emoticon_emoji_00');
-    expect(node.getAttribute('data-unicode')).toBe('😄');
-    expect(node.textContent).toBe('😄');
-    expect(node.getAttribute('src')).toBeNull();
-    expect(node.querySelector('img')).toBeNull();
-    expect(EmojiBlot.formats(node as any)).toMatchObject({ type: 'defaultEmoji', alt: '[大笑]', unicode: '😄' });
-  });
-
-  it('still renders custom emojis as images', () => {
+  it('renders custom emojis as images', () => {
     const node = EmojiBlot.create({
       type: 'customEmoji',
       alt: '[自定义]',

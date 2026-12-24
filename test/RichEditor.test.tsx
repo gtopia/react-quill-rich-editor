@@ -64,9 +64,9 @@ describe('<RichEditor />', () => {
     expect(firstEmoji?.textContent).toBe('🥰');
     fireEvent.click(firstEmoji);
     const editor = ref.current?.getEditor();
-    const inserted = editor?.root.querySelector('span.portrait_icon');
-    expect(inserted?.getAttribute('data-unicode')).toBe('🥰');
-    expect(inserted?.textContent).toContain('🥰');
+    expect(editor?.root.querySelector('span.portrait_icon')).toBeNull();
+    expect(editor?.root.textContent).toContain('🥰');
+    expect(editor?.getContents().ops).toEqual([{ insert: '🥰\n' }]);
     expect(editor?.root.querySelector('img')).toBeNull();
   });
 });
