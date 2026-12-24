@@ -16,7 +16,7 @@ export const zhTW: RichEditorLocale = {
   insertPicture: '插入圖片',
   noVideoLinkErrorTip: '請設定影片來源地址',
   VideoCantPlayTip: '影片無法播放',
-  file: '[文件] ',
+  file: '[檔案] ',
   noFileInfoTip: '檔案資訊讀取失敗',
   noPicSrcTip: '請設定圖片來源地址',
   noVideoUrlErrorTip: '影片連結URL不得為空',

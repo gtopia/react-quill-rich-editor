@@ -204,7 +204,7 @@ export function App() {
 />
 ```
 
-附件以带 `data-ql-link-type="attachment"`、`download` 与 `contenteditable="false"` 的超链接形式插入，显示文本前缀取自 `locale.file`（简体中文 `[文件] `、英文 `[File] `）。设置 `insertAttachmentModalVisible={false}` 可跳过提示弹窗。
+附件以带 `data-ql-link-type="attachment"`、`download` 与 `contenteditable="false"` 的超链接形式插入，显示文本前缀取自 `locale.file`（简体中文 `[文件] `、繁体中文 `[檔案] `、英文 `[File] `）。设置 `insertAttachmentModalVisible={false}` 可跳过提示弹窗。
 
 ### 自定义拖入 / 粘贴文件
 

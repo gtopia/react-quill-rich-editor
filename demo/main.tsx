@@ -1,9 +1,17 @@
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import RichEditor, { enUS, zhCN } from '../src';
-import type { RichEditorRef } from '../src';
+import RichEditor, { enUS, zhCN, zhTW } from '../src';
+import type { RichEditorLocale, RichEditorRef } from '../src';
 import '../src/styles/index.css';
 import './demo.css';
+
+type DemoLocale = 'zh_CN' | 'zh_TW' | 'en_US';
+
+const LOCALE_MAP: Record<DemoLocale, RichEditorLocale> = {
+  zh_CN: zhCN,
+  zh_TW: zhTW,
+  en_US: enUS,
+};
 
 const INITIAL_CONTENT = `
   <p>这是一段可编辑的示例内容，支持 <strong>加粗</strong>、<em>斜体</em>、<u>下划线</u>、<a href="https://example.com">超链接</a> 与字体颜色。</p>
@@ -13,7 +21,7 @@ const INITIAL_CONTENT = `
 function Demo() {
   const editorRef = useRef<RichEditorRef>(null);
   const [html, setHtml] = useState(INITIAL_CONTENT);
-  const [locale, setLocale] = useState<'zh_CN' | 'en_US'>('zh_CN');
+  const [locale, setLocale] = useState<DemoLocale>('zh_CN');
   const [readOnly, setReadOnly] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resizable, setResizable] = useState(false);
@@ -61,8 +69,9 @@ function Demo() {
               />
               加载态
             </label>
-            <select value={locale} onChange={(e) => setLocale(e.target.value as 'zh_CN' | 'en_US')}>
+            <select value={locale} onChange={(e) => setLocale(e.target.value as DemoLocale)}>
               <option value="zh_CN">简体中文</option>
+              <option value="zh_TW">繁體中文</option>
               <option value="en_US">English</option>
             </select>
           </nav>
@@ -84,9 +93,9 @@ function Demo() {
             loading={loading}
             resizable={resizable}
             pastePlainText={pastePlainText}
-            locale={locale === 'en_US' ? enUS : zhCN}
+            locale={LOCALE_MAP[locale]}
             imageDrop
-            placeholder={locale === 'en_US' ? 'Start writing...' : '请输入内容'}
+            placeholder={LOCALE_MAP[locale].placeholder}
             onError={(message) => console.warn('[rich-editor]', message)}
           />
         </section>

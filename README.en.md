@@ -204,7 +204,7 @@ Once `customInsertVideo` is provided, the video dialog offers both "Local video"
 />
 ```
 
-Attachments are inserted as links with `data-ql-link-type="attachment"`, `download`, and `contenteditable="false"`. Their display text prefix comes from `locale.file` (`[文件] ` in Simplified Chinese, `[File] ` in English). Set `insertAttachmentModalVisible={false}` to skip the dialog.
+Attachments are inserted as links with `data-ql-link-type="attachment"`, `download`, and `contenteditable="false"`. Their display text prefix comes from `locale.file` (`[文件] ` in Simplified Chinese, `[檔案] ` in Traditional Chinese, `[File] ` in English). Set `insertAttachmentModalVisible={false}` to skip the dialog.
 
 ### Custom File Drag-and-Drop / Paste
 
