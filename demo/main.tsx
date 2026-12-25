@@ -1,11 +1,22 @@
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import RichEditor, { enUS, zhCN, zhTW } from '../src';
-import type { RichEditorLocale, RichEditorRef } from '../src';
+import type { RichEditorLocale, RichEditorRef, ToolbarItem } from '../src';
 import '../src/styles/index.css';
 import './demo.css';
 
 type DemoLocale = 'zh_CN' | 'zh_TW' | 'en_US';
+
+const DEMO_TOOLBAR: ToolbarItem[][] = [
+  ['link', 'demoLink', 'bold', 'italic', 'underline'],
+  ['size'],
+  ['color'],
+  [{ align: '' }, { align: 'center' }, { align: 'right' }],
+  [{ list: 'ordered' }, { list: 'bullet' }],
+  ['emoji'],
+  ['image'],
+  ['clean', 'formatPainter'],
+];
 
 const LOCALE_MAP: Record<DemoLocale, RichEditorLocale> = {
   zh_CN: zhCN,
@@ -94,6 +105,10 @@ function Demo() {
             resizable={resizable}
             pastePlainText={pastePlainText}
             locale={LOCALE_MAP[locale]}
+            toolbar={DEMO_TOOLBAR}
+            customLink={{
+              demoLink: { title: '插入示例链接', url: 'https://example.com' },
+            }}
             imageDrop
             placeholder={LOCALE_MAP[locale].placeholder}
             onError={(message) => console.warn('[react-quill-rich-editor]', message)}
