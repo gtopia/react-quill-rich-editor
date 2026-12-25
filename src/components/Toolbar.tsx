@@ -48,7 +48,7 @@ const DefaultEmojiPanel = React.memo(function DefaultEmojiPanel({ locale }: { lo
 
   return (
     <>
-      <div className="rich-editor-emoji-search">
+      <div className="rich-editor-search rich-editor-emoji-search">
         <input
           type="text"
           value={keyword}
@@ -59,7 +59,7 @@ const DefaultEmojiPanel = React.memo(function DefaultEmojiPanel({ locale }: { lo
         {keyword ? (
           <button
             type="button"
-            className="rich-editor-emoji-clear"
+            className="rich-editor-search-clear rich-editor-emoji-clear"
             onClick={() => setKeyword('')}
             aria-label="Clear"
           >
@@ -91,7 +91,7 @@ const DefaultEmojiPanel = React.memo(function DefaultEmojiPanel({ locale }: { lo
           ))}
         </div>
       ) : (
-        <div className="rich-editor-emoji-empty">{locale.temporarilyNoData}</div>
+        <div className="rich-editor-option-empty rich-editor-emoji-empty">{locale.temporarilyNoData}</div>
       )}
     </>
   );
@@ -388,9 +388,9 @@ export const Toolbar = React.memo(function Toolbar({
           )
         : options;
       const content = (
-        <div className="rich-editor-insert-value" onClick={handleInsertValueClick}>
+        <div onClick={handleInsertValueClick}>
           {config?.showSearch ? (
-            <div className="rich-editor-insert-value-search">
+            <div className="rich-editor-search">
               <input
                 type="text"
                 value={ivSearchValue}
@@ -401,7 +401,7 @@ export const Toolbar = React.memo(function Toolbar({
               {ivSearchValue ? (
                 <button
                   type="button"
-                  className="rich-editor-insert-value-clear"
+                  className="rich-editor-search-clear"
                   onClick={() => setIvSearchValue('')}
                   aria-label="Clear"
                 >
@@ -411,22 +411,24 @@ export const Toolbar = React.memo(function Toolbar({
             </div>
           ) : null}
           {filtered.length ? (
-            filtered.map((item, index) => (
-              <button
-                type="button"
-                key={`insert_value_${index}`}
-                className="rich-editor-insert-value-item"
-                title={item.title}
-                data-insert-value={JSON.stringify({
-                  value: item.value,
-                  editable: item.editable ?? config?.editable ?? true,
-                })}
-              >
-                {item.title}
-              </button>
-            ))
+            <div className="rich-editor-option-list">
+              {filtered.map((item, index) => (
+                <button
+                  type="button"
+                  key={`insert_value_${index}`}
+                  className="rich-editor-option-item"
+                  title={item.title}
+                  data-insert-value={JSON.stringify({
+                    value: item.value,
+                    editable: item.editable ?? config?.editable ?? true,
+                  })}
+                >
+                  {item.title}
+                </button>
+              ))}
+            </div>
           ) : (
-            <div className="rich-editor-insert-value-empty">{locale.temporarilyNoData}</div>
+            <div className="rich-editor-option-empty">{locale.temporarilyNoData}</div>
           )}
         </div>
       );
@@ -446,9 +448,13 @@ export const Toolbar = React.memo(function Toolbar({
             disabled={openPopover === key}
           >
             <div className="rich-editor-item">
-              <div className={cx('rich-editor-action', config?.className)}>
+              <button
+                type="button"
+                className={cx('rich-editor-action', config?.className, openPopover === key && 'open')}
+                aria-label={config?.title ?? mType}
+              >
                 <Icon name="transfer" />
-              </div>
+              </button>
             </div>
           </Tooltip>
         </Popover>
@@ -607,9 +613,13 @@ export const Toolbar = React.memo(function Toolbar({
               disabled={openPopover === key}
             >
               <div className="rich-editor-item">
-                <div className="rich-editor-action" aria-label={locale.fontColor}>
+                <button
+                  type="button"
+                  className={cx('rich-editor-action', openPopover === key && 'open')}
+                  aria-label={locale.fontColor}
+                >
                   <Icon name="color" />
-                </div>
+                </button>
               </div>
             </Tooltip>
           </Popover>
@@ -634,9 +644,13 @@ export const Toolbar = React.memo(function Toolbar({
               disabled={openPopover === key}
             >
               <div className="rich-editor-item">
-                <div className="rich-editor-action" aria-label={locale.backgroundColor}>
+                <button
+                  type="button"
+                  className={cx('rich-editor-action', openPopover === key && 'open')}
+                  aria-label={locale.backgroundColor}
+                >
                   <Icon name="background" />
-                </div>
+                </button>
               </div>
             </Tooltip>
           </Popover>
@@ -664,6 +678,7 @@ export const Toolbar = React.memo(function Toolbar({
                     type="button"
                     key={`header_${index}`}
                     className={cx('rich-editor-option-item', header === curHeader && 'active')}
+                    aria-pressed={header === curHeader}
                     data-header={header}
                   >
                     {headerLabel(header)}
@@ -683,9 +698,13 @@ export const Toolbar = React.memo(function Toolbar({
               disabled={openPopover === key}
             >
               <div className="rich-editor-item">
-                <div className="rich-editor-action" aria-label={locale.header}>
+                <button
+                  type="button"
+                  className={cx('rich-editor-action', openPopover === key && 'open')}
+                  aria-label={locale.header}
+                >
                   <Icon name="header" />
-                </div>
+                </button>
               </div>
             </Tooltip>
           </Popover>
@@ -711,6 +730,7 @@ export const Toolbar = React.memo(function Toolbar({
                     type="button"
                     key={`font_${index}`}
                     className={cx('rich-editor-option-item', font === curFont && 'active')}
+                    aria-pressed={font === curFont}
                     data-font={font}
                     style={{ fontFamily: font || undefined }}
                   >
@@ -731,9 +751,13 @@ export const Toolbar = React.memo(function Toolbar({
               disabled={openPopover === key}
             >
               <div className="rich-editor-item">
-                <div className="rich-editor-action" aria-label={locale.fontFamily}>
+                <button
+                  type="button"
+                  className={cx('rich-editor-action', openPopover === key && 'open')}
+                  aria-label={locale.fontFamily}
+                >
                   <Icon name="font" />
-                </div>
+                </button>
               </div>
             </Tooltip>
           </Popover>
@@ -746,17 +770,21 @@ export const Toolbar = React.memo(function Toolbar({
             key={key}
             content={
               <div className="rich-editor-option-list" onClick={handleSizeClick}>
-                {sizes.map((size, index) => (
-                  <button
-                    type="button"
-                    key={`size_${index}`}
-                    className={cx('rich-editor-option-item', size.trim() === curSize && 'active')}
-                    data-size={size}
-                    style={{ fontSize: size }}
-                  >
-                    {size}
-                  </button>
-                ))}
+                {sizes.map((size, index) => {
+                  const active = size.trim() === curSize?.trim();
+                  return (
+                    <button
+                      type="button"
+                      key={`size_${index}`}
+                      className={cx('rich-editor-option-item', active && 'active')}
+                      aria-pressed={active}
+                      data-size={size}
+                      style={{ fontSize: size }}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
               </div>
             }
             className="rich-editor-size-popover"
@@ -771,9 +799,13 @@ export const Toolbar = React.memo(function Toolbar({
               disabled={openPopover === key}
             >
               <div className="rich-editor-item">
-                <div className="rich-editor-action" aria-label={locale.fontSize}>
+                <button
+                  type="button"
+                  className={cx('rich-editor-action', openPopover === key && 'open')}
+                  aria-label={locale.fontSize}
+                >
                   <Icon name="size" />
-                </div>
+                </button>
               </div>
             </Tooltip>
           </Popover>
@@ -803,9 +835,13 @@ export const Toolbar = React.memo(function Toolbar({
               disabled={openPopover === key}
             >
               <div className="rich-editor-item">
-                <div className="rich-editor-action" aria-label={locale.insertEmoji}>
+                <button
+                  type="button"
+                  className={cx('rich-editor-action', openPopover === key && 'open')}
+                  aria-label={locale.insertEmoji}
+                >
                   <Icon name="emoji" />
-                </div>
+                </button>
               </div>
             </Tooltip>
           </Popover>

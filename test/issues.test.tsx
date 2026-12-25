@@ -526,6 +526,60 @@ describe('popover and modal close behavior', () => {
     expect(button).toHaveAttribute('aria-label', '跳转到示例');
     expect(button).not.toHaveAttribute('title');
   });
+
+  it('keeps open-state highlighting and panel styling consistent across all dropdown actions', () => {
+    const { container } = render(
+      <RichEditor
+        defaultValue="<p>Hello</p>"
+        toolbar={[
+          ['color', 'background', 'size', 'emoji'],
+          [{ header: ['1', '2'] }],
+          ['font'],
+          ['customVar'],
+        ]}
+        customInsertValue={{
+          customVar: {
+            title: '变量',
+            showSearch: true,
+            option: [{ title: '姓名', value: '张三' }],
+          },
+        }}
+      />,
+    );
+
+    const triggers: [string, string][] = [
+      ['文字颜色', '.rich-editor-color-popover'],
+      ['背景色', '.rich-editor-background-popover'],
+      ['文字大小', '.rich-editor-size-popover'],
+      ['插入表情', '.rich-editor-emoji-popover'],
+      ['标题', '.rich-editor-header-popover'],
+      ['字体', '.rich-editor-font-popover'],
+      ['变量', '.rich-editor-insert-value-popover'],
+    ];
+
+    for (const [label, popover] of triggers) {
+      const action = container.querySelector(`button[aria-label="${label}"]`) as HTMLElement;
+      expect(action).toBeInTheDocument();
+      expect(action).toHaveAttribute('type', 'button');
+      expect(action).not.toHaveClass('open');
+
+      fireEvent.click(action);
+      expect(document.querySelector(popover)).toBeInTheDocument();
+      expect(action).toHaveClass('open');
+
+      fireEvent.click(action);
+      expect(document.querySelector(popover)).not.toBeInTheDocument();
+      expect(action).not.toHaveClass('open');
+    }
+
+    fireEvent.click(container.querySelector('button[aria-label="插入表情"]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-emoji-popover .rich-editor-search input')).toBeInTheDocument();
+    fireEvent.click(container.querySelector('button[aria-label="插入表情"]') as HTMLElement);
+
+    fireEvent.click(container.querySelector('button[aria-label="变量"]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-insert-value-popover .rich-editor-search input')).toBeInTheDocument();
+    expect(document.querySelector('.rich-editor-insert-value-popover .rich-editor-option-item')).toBeInTheDocument();
+  });
 });
 
 describe('third-party license notice', () => {
