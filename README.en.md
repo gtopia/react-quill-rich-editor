@@ -11,6 +11,8 @@
 
 [![CI](https://github.com/gtopia/react-quill-rich-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/gtopia/react-quill-rich-editor/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/gtopia/react-quill-rich-editor/graph/badge.svg)](https://codecov.io/gh/gtopia/react-quill-rich-editor)
+[![npm version](https://img.shields.io/npm/v/react-quill-rich-editor.svg)](https://www.npmjs.com/package/react-quill-rich-editor)
+[![npm downloads](https://img.shields.io/npm/dm/react-quill-rich-editor.svg)](https://www.npmjs.com/package/react-quill-rich-editor)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![React 18+](https://img.shields.io/badge/React-18%2B-61DAFB.svg?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6.svg?logo=typescript&logoColor=white)](tsconfig.json)
