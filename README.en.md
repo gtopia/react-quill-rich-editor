@@ -1,8 +1,24 @@
+<p align="right">🌐 <a href="./README.md"><b>← 简体中文</b></a> · <b>English</b></p>
+
+<div align="center">
+
 # react-quill-rich-editor
 
-English | [简体中文](./README.md)
+<p align="center">
+  A React rich text editor built on <b>Quill 1.3.7</b><br/>
+  Built-in emoji, images, videos, attachments, format painter and drag-and-drop, ready to use
+</p>
 
-A React rich text editor built on **Quill 1.3.7**, packaged as a single-component library with a complete directory layout, build pipeline, type definitions, and lightweight UI dependencies.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![React 18+](https://img.shields.io/badge/React-18%2B-61DAFB.svg?logo=react&logoColor=white)](https://react.dev/)
+[![Quill 1.3.7](https://img.shields.io/badge/Quill-1.3.7-blue.svg)](https://quilljs.com/)
+[![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![ESM & CJS](https://img.shields.io/badge/Modules-ESM%20%26%20CJS-purple.svg)](tsup.config.ts)
+[![Built-in Emoji](https://img.shields.io/badge/Emoji-401%20Unicode%20Built--in-brightgreen.svg)](#custom-emoji-packs)
+
+</div>
+
+---
 
 ## When to Use
 

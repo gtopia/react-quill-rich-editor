@@ -1,8 +1,24 @@
+<p align="right">🌐 <b>简体中文</b> · <a href="./README.en.md"><b>English →</b></a></p>
+
+<div align="center">
+
 # react-quill-rich-editor
 
-[English](./README.en.md) | 简体中文
+<p align="center">
+  基于 <b>Quill 1.3.7</b> 的 React 富文本编辑器<br/>
+  内置表情、图片、视频、附件、格式刷与拖拽上传，开箱即用
+</p>
 
-基于 **Quill 1.3.7** 的 React 富文本编辑器，单组件库结构，包含完整目录、构建链路、类型定义与轻量 UI 依赖。
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![React 18+](https://img.shields.io/badge/React-18%2B-61DAFB.svg?logo=react&logoColor=white)](https://react.dev/)
+[![Quill 1.3.7](https://img.shields.io/badge/Quill-1.3.7-blue.svg)](https://quilljs.com/)
+[![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![ESM & CJS](https://img.shields.io/badge/Modules-ESM%20%26%20CJS-purple.svg)](tsup.config.ts)
+[![Built-in Emoji](https://img.shields.io/badge/Emoji-401%20Unicode%20Built--in-brightgreen.svg)](#定制表情包)
+
+</div>
+
+---
 
 ## 何时使用
 
