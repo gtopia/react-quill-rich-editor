@@ -11,10 +11,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![React 18+](https://img.shields.io/badge/React-18%2B-61DAFB.svg?logo=react&logoColor=white)](https://react.dev/)
-[![Quill 1.3.7](https://img.shields.io/badge/Quill-1.3.7-blue.svg)](https://quilljs.com/)
-[![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![ESM & CJS](https://img.shields.io/badge/Modules-ESM%20%26%20CJS-purple.svg)](tsup.config.ts)
-[![Built-in Emoji](https://img.shields.io/badge/Emoji-401%20Unicode%20Built--in-brightgreen.svg)](#custom-emoji-packs)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6.svg?logo=typescript&logoColor=white)](tsconfig.json)
 
 </div>
 
