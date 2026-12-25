@@ -632,7 +632,10 @@ export const Toolbar = React.memo(function Toolbar({
         );
       }
       case 'header': {
-        const headers: string[] = Array.isArray(value) && value.length ? value.map(String) : ['', '1', '2', '3'];
+        // Always include the empty option so a heading can be reset to normal text.
+        const headers: string[] = Array.isArray(value) && value.length
+          ? Array.from(new Set(['', ...value.map(String)]))
+          : ['', '1', '2', '3'];
         const headerLabel = (header: string) => {
           if (header === '') return locale.normalText;
           if (header === '1') return locale.heading1;
@@ -678,7 +681,9 @@ export const Toolbar = React.memo(function Toolbar({
         );
       }
       case 'font': {
-        const fonts: string[] = Array.isArray(value) && value.length ? value.map(String) : ['', 'serif', 'monospace'];
+        const fonts: string[] = Array.isArray(value) && value.length
+          ? Array.from(new Set(['', ...value.map(String)]))
+          : ['', 'serif', 'monospace'];
         const fontLabel = (font: string) => {
           if (font === '') return locale.defaultFont;
           if (font === 'serif') return locale.fontSerif;

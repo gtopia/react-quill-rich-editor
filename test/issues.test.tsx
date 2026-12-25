@@ -436,6 +436,34 @@ describe('popover and modal close behavior', () => {
     expect(quill.getFormat(0, 5).direction).toBe('rtl');
   });
 
+  it('highlights the active heading option and can reset to normal text', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(
+      <RichEditor
+        ref={ref}
+        defaultValue="<p>Hello</p>"
+        toolbar={[[{ header: ['1', '2', '3'] }]]}
+      />,
+    );
+    const quill = ref.current!.getEditor();
+    quill.setSelection(0, 5);
+
+    fireEvent.click(container.querySelector('[aria-label="标题"]') as HTMLElement);
+    expect(document.querySelector('[data-header=""]')?.textContent).toBe('正文');
+    expect(document.querySelector('[data-header=""]')).toHaveClass('active');
+
+    fireEvent.click(document.querySelector('[data-header="2"]') as HTMLElement);
+    expect(quill.root.innerHTML).toContain('<h2');
+
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('[aria-label="标题"]') as HTMLElement);
+    expect(document.querySelector('[data-header="2"]')).toHaveClass('active');
+
+    fireEvent.click(document.querySelector('[data-header=""]') as HTMLElement);
+    expect(quill.root.innerHTML).not.toContain('<h2');
+    expect(quill.getFormat(0, 5).header).toBeFalsy();
+  });
+
   it('does not duplicate the custom link tooltip with a native title', () => {
     const { container } = render(
       <RichEditor

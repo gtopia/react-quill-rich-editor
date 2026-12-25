@@ -73,7 +73,7 @@ const TOOLBAR_FULL: ToolbarItem[][] = [
   [{ script: 'sub' }, { script: 'super' }],
   [{ indent: '-1' }, { indent: '+1' }],
   [{ direction: 'rtl' }],
-  [{ header: ['1', '2', '3'] }],
+  [{ header: ['', '1', '2', '3'] }],
   ['font', 'code'],
   ['clean', 'formatPainter'],
 ];
@@ -567,7 +567,7 @@ export function App() {
     [{ script: 'sub' }, { script: 'super' }],
     [{ indent: '-1' }, { indent: '+1' }],
     [{ direction: 'rtl' }],
-    [{ header: ['1', '2', '3'] }],
+    [{ header: ['', '1', '2', '3'] }],
     ['font', 'code'],
     ['clean', 'formatPainter'],
   ]}

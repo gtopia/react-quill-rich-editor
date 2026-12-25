@@ -22,7 +22,9 @@ export function useFormatters(getEditor: () => EditorEngine) {
   const getCurrentFormat = useCallback(
     (name: 'header' | 'font'): string => {
       const value = getEditor()?.getFormat()?.[name];
-      return typeof value === 'string' ? value : '';
+      // Quill returns numeric values for header (e.g. 2 for <h2>), so normalize to string.
+      if (value == null || value === false) return '';
+      return String(value);
     },
     [getEditor],
   );
