@@ -36,9 +36,11 @@ function commit(dir: string, message: string): void {
 function runNotes(
   args: string[],
   cwd?: string,
+  env: NodeJS.ProcessEnv = process.env,
 ): { stdout: string; stderr: string; status: number | null } {
   const result = spawnSync(process.execPath, [SCRIPT, ...args], {
     cwd,
+    env,
     encoding: 'utf8',
   });
   return {
@@ -112,14 +114,19 @@ describe('generate-release-notes', () => {
     expect(stdout).toContain('compare/v1.0.0...v1.1.0');
   });
 
-  it('infers the repository slug from the origin remote', () => {
+  it('infers the repository slug from the origin remote before the Actions env', () => {
     const dir = makeRepo('git@github.com:example-org/example-lib.git');
     commit(dir, 'Add initial editor');
     git(['tag', 'v1.0.0'], dir);
 
-    const { stdout } = runNotes(['--tag', 'v1.0.0', '--cwd', dir]);
+    const { stdout } = runNotes(
+      ['--tag', 'v1.0.0', '--cwd', dir],
+      undefined,
+      { ...process.env, GITHUB_REPOSITORY: 'other-org/other-lib' },
+    );
 
     expect(stdout).toContain('https://github.com/example-org/example-lib/commits/v1.0.0');
+    expect(stdout).not.toContain('other-org/other-lib');
   });
 
   it('supports --ref for previewing commits of an untagged release', () => {

@@ -119,14 +119,14 @@ function findPreviousTag(ref, cwd, exclude = []) {
 }
 
 function inferRepoSlug(cwd) {
-  if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
   try {
     const remote = git(['remote', 'get-url', 'origin'], cwd);
     const match = remote.match(/github\.com[:/]([^/]+\/[^/.]+?)(?:\.git)?$/);
-    return match ? match[1] : null;
+    if (match) return match[1];
   } catch {
-    return null;
+    // Fall back to the Actions environment when no GitHub remote is configured.
   }
+  return process.env.GITHUB_REPOSITORY || null;
 }
 
 function getCommits(from, to, cwd) {
