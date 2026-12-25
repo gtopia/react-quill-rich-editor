@@ -7,6 +7,7 @@
     "type": "git",
     "url": "git+https://github.com/gtopia/react-quill-rich-editor.git"
   },
+  "homepage": "https://gtopia.github.io/react-quill-rich-editor/",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -33,6 +34,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsup && node scripts/copy-css.mjs",
+    "build:demo": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

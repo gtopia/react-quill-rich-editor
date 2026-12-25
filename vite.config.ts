@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // GitHub Pages serves the site under /<repo>/; dev server stays at /.
+  base: command === 'build' ? '/react-quill-rich-editor/' : '/',
   root: 'demo',
   plugins: [react()],
   server: {
@@ -12,4 +14,4 @@ export default defineConfig({
     outDir: '../demo-dist',
     emptyOutDir: true,
   },
-});
+}));
