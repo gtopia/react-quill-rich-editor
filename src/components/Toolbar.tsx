@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react';
 import { cx } from '../utils/cx';
 import { COLORS, DEFAULT_SIZES } from '../constants';
 import { emojiList, resolveEmojiTitle, type BuiltinEmojiItem } from '../data/emojiList';
+import { normalizeColor } from '../hooks/useFormatters';
 import type {
   CustomEmojiGroup,
   CustomInsertValueConfig,
@@ -99,7 +100,7 @@ const DefaultEmojiPanel = React.memo(function DefaultEmojiPanel({ locale }: { lo
 const COLOR_GRID = (colors: string[], type: 'color' | 'background', activeColor: string) => (
   <div className="rich-editor-color-grid">
     {colors.map((color, index) => {
-      const active = color.toLowerCase() === activeColor;
+      const active = normalizeColor(color) === activeColor;
       return (
         <div key={`${type}_${index}`} className={cx('rich-editor-color-cell', active && 'active')}>
           <button

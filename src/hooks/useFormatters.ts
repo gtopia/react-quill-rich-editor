@@ -3,7 +3,7 @@ import { DEFAULT_FONT_SIZE } from '../constants';
 import type { EditorEngine } from '../core/editorEngine';
 
 /** Normalize Quill color values (#RGB, #RRGGBB, rgb()) to lowercase #RRGGBB for palette matching. */
-function normalizeColor(value: unknown): string {
+export function normalizeColor(value: unknown): string {
   if (typeof value !== 'string') return '';
   const raw = value.trim().toLowerCase();
   if (/^#[0-9a-f]{6}$/.test(raw)) return raw;
