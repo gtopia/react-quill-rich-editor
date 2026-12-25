@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
-import type { RangeStatic as QuillRange, Sources } from 'quill';
-import LinkBlot from '../formats/link';
+import LinkBlot from '../blots/link';
 import type { RichEditorLocale } from '../locale';
-import { makeUnprivilegedEditor, type QuillInstance } from '../quill/mixin';
-import type { UnprivilegedEditor } from '../types';
+import { createUnprivilegedEditor, type EditorEngine } from '../core/editorEngine';
+import type { EditorRange, EditorSource, UnprivilegedEditor } from '../types';
 import { useLatest } from '../utils/useLatest';
 
 export interface LinkTooltipOptions {
   rootRef: RefObject<HTMLDivElement | null>;
-  getEditor: () => QuillInstance;
+  getEditor: () => EditorEngine;
   locale: RichEditorLocale;
-  onSelectionChange?: (range: QuillRange | null, source: Sources, editor: UnprivilegedEditor) => void;
-  onBlur?: (range: QuillRange | null, source: Sources, editor: UnprivilegedEditor) => void;
+  onSelectionChange?: (range: EditorRange | null, source: EditorSource, editor: UnprivilegedEditor) => void;
+  onBlur?: (range: EditorRange | null, source: EditorSource, editor: UnprivilegedEditor) => void;
   onEditLink: (value?: string, fromAction?: boolean) => void;
 }
 
@@ -27,7 +26,7 @@ export function useLinkTooltip({
 }: LinkTooltipOptions) {
   const [formatPainterActive, setFormatPainterActive] = useState(false);
   const prevSelectionFormatRef = useRef<Record<string, any> | null>(null);
-  const linkRangeRef = useRef<QuillRange | null>(null);
+  const linkRangeRef = useRef<EditorRange | null>(null);
   const callbacksRef = useLatest({ onSelectionChange, onBlur, onEditLink });
 
   const syncTooltipAttributes = useCallback(() => {
@@ -40,7 +39,7 @@ export function useLinkTooltip({
   }, [locale.accessLink, locale.deleteText, locale.edit, rootRef]);
 
   const handleSelectionChange = useCallback(
-    (nextSelection: QuillRange | null, source: Sources, editor: UnprivilegedEditor) => {
+    (nextSelection: EditorRange | null, source: EditorSource, editor: UnprivilegedEditor) => {
       callbacksRef.current.onSelectionChange?.(nextSelection, source, editor);
       const quill = getEditor();
       if (!quill) return;
@@ -117,7 +116,7 @@ export function useLinkTooltip({
       if (!target?.classList?.contains('ql-editor')) return;
       const quill = getEditor();
       if (quill) {
-        callbacksRef.current.onBlur?.(quill.getSelection(), 'user', makeUnprivilegedEditor(quill));
+        callbacksRef.current.onBlur?.(quill.getSelection(), 'user', createUnprivilegedEditor(quill));
       }
     };
 

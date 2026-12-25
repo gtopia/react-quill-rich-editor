@@ -1,24 +1,22 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { RangeStatic as QuillRange } from 'quill';
+import { MEDIA_SORT_ORDER } from '../constants';
 import type { RichEditorLocale } from '../locale';
-import type { QuillInstance } from '../quill/mixin';
-import type { InsertAttachmentInfo, InsertImageInfo, InsertVideoInfo } from '../types';
+import type { EditorEngine } from '../core/editorEngine';
+import type { EditorRange, InsertAttachmentInfo, InsertImageInfo, InsertVideoInfo } from '../types';
 import { getImageSize } from '../utils/getImageSize';
 import { useLatest } from '../utils/useLatest';
 
 const FILE_ACCEPT = 'image/jpg, image/jpeg, image/png, image/gif, image/bmp';
-const SORT_ORDER: Record<string, number> = { other: 0, image: 1, video: 2 };
-
 function sortByMediaType(a: InsertAttachmentInfo, b: InsertAttachmentInfo): number {
-  return (SORT_ORDER[b?.type ?? 'other'] ?? 0) - (SORT_ORDER[a?.type ?? 'other'] ?? 0);
+  return (MEDIA_SORT_ORDER[b?.type ?? 'other'] ?? 0) - (MEDIA_SORT_ORDER[a?.type ?? 'other'] ?? 0);
 }
 
 export interface InsertMediaOptions {
-  getEditor: () => QuillInstance;
+  getEditor: () => EditorEngine;
   locale: RichEditorLocale;
   reportError: (message: string) => void;
-  getCurRange: () => QuillRange | null;
-  setCurRange: (range: QuillRange | null) => void;
+  getCurRange: () => EditorRange | null;
+  setCurRange: (range: EditorRange | null) => void;
   onImageInserted: () => void;
   customInsertImage?: (insert: (value: InsertImageInfo | InsertImageInfo[]) => void) => void;
   customInsertVideo?: (insert: (value: InsertVideoInfo | InsertVideoInfo[]) => void) => void;

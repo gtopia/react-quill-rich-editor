@@ -1,23 +1,23 @@
 import Quill from 'quill';
-import CustomAttrBlot from './size';
-import EmojiBlot from './emoji';
-import ImageBlot from './image';
-import LinkBlot from './link';
-import VideoBlot from './video';
+import CustomAttrBlot from '../blots/size';
+import EmojiBlot from '../blots/emoji';
+import ImageBlot from '../blots/image';
+import LinkBlot from '../blots/link';
+import VideoBlot from '../blots/video';
 import FileDrop from '../modules/fileDrop';
 import ImageDrop from '../modules/imageDrop';
 import PlainClipboard from '../modules/plainClipboard';
-import { registerRichEditorTheme } from '../quill/theme';
+import { registerEditorTheme } from './theme';
 
 let registered = false;
 
-/** Registers all custom Quill blots and modules exactly once per page load. */
-export function registerQuillExtensions(): void {
+/** Registers custom blots, modules and theme once per page load. */
+export function registerEditorExtensions(): void {
   if (registered) return;
   registered = true;
 
   Quill.debug('error');
-  registerRichEditorTheme();
+  registerEditorTheme();
   Quill.register(EmojiBlot);
   Quill.register(LinkBlot);
   Quill.register(ImageBlot);

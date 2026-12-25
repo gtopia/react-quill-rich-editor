@@ -479,11 +479,11 @@ npm run lint       # ESLint 10 + typescript-eslint
 src/
   index.ts                  Public entry point (API exports only)
   RichEditor.tsx            Main component (state and composition)
-  handlers.ts               Quill toolbar handler factory (reads latest context lazily)
-  hooks/                    useQuillContext / useInsertMedia / useLinkTooltip / useFormatters
+  handlers.ts               Toolbar handler factory (reads latest context lazily)
+  hooks/                    useToolbarBridge / useInsertMedia / useLinkTooltip / useFormatters
   types.ts / constants.ts   Types and constants
-  quill/                    React wrapper for Quill 1.3.7 and pure utilities
-  formats/                  Custom Blots (emoji/image/link/size/video) and one-time registration
+  core/                     React mount bridge, engine helpers, theme and extension registration
+  blots/                    Custom Blots (emoji/image/link/size/video)
   modules/                  fileDrop / imageDrop / plainClipboard modules
   components/               Toolbar, EditorModals, Icon, Tooltip, Popover, Modal, Spin, Toast
   locale/                   zh_CN / zh_TW / en_US and types

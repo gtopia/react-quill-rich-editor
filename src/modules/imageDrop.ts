@@ -1,5 +1,5 @@
 import type { InsertImageInfo } from '../types';
-import type { QuillLike } from './types';
+import type { EditorLike } from './types';
 
 const IMAGE_MIME = /^image\/(gif|jpe?g|a?png|svg|webp|bmp|vnd\.microsoft\.icon)/i;
 
@@ -12,10 +12,10 @@ export interface ImageDropOptions {
 
 /** Quill module handling image drag-and-drop and image paste. */
 export default class ImageDrop {
-  quill: QuillLike;
+  quill: EditorLike;
   customDropImage: ImageDropOptions['customDropImage'];
 
-  constructor(quill: QuillLike, options: ImageDropOptions = {}) {
+  constructor(quill: EditorLike, options: ImageDropOptions = {}) {
     this.quill = quill;
     this.customDropImage = options.customDropImage;
     this.handleDrop = this.handleDrop.bind(this);

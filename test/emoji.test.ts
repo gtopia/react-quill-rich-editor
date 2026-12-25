@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Quill } from '../src/quill/mixin';
-import { registerQuillExtensions } from '../src/formats/register';
+import { Quill } from '../src/core/editorEngine';
+import { registerEditorExtensions } from '../src/core/register';
 import {
   emojiList,
   EMOJI_EN_LABELS,
@@ -81,7 +81,7 @@ describe('multilingual emoji labels', () => {
 
 describe('emoji clipboard conversion', () => {
   beforeAll(() => {
-    registerQuillExtensions();
+    registerEditorExtensions();
   });
 
   it('keeps pasted Unicode emoji text as plain text', () => {

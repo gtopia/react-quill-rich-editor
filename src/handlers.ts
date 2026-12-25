@@ -1,17 +1,15 @@
-import type { RangeStatic as QuillRange } from 'quill';
-import { Quill } from './quill/mixin';
-import type { QuillInstance } from './quill/mixin';
-import LinkBlot from './formats/link';
+import { Quill, type EditorEngine } from './core/editorEngine';
+import LinkBlot from './blots/link';
 import type { RichEditorLocale } from './locale';
-import type { CustomLinkConfig, RichEditorProps } from './types';
+import type { CustomLinkConfig, EditorRange, RichEditorProps } from './types';
 
-export interface Context {
+export interface ToolbarContext {
   props: RichEditorProps;
   locale: RichEditorLocale;
-  getEditor: () => QuillInstance;
+  getEditor: () => EditorEngine;
   reportError: (message: string) => void;
-  getCurRange: () => QuillRange | null;
-  setCurRange: (range: QuillRange | null) => void;
+  getCurRange: () => EditorRange | null;
+  setCurRange: (range: EditorRange | null) => void;
   openLinkModal: (value?: string, fromAction?: boolean) => void;
   openVideoModal: () => void;
   openImageModal: () => void;
@@ -34,12 +32,12 @@ interface InsertValuePayload {
   editable?: boolean;
 }
 
-function getFallbackRange(quill: QuillInstance): QuillRange {
+function getFallbackRange(quill: EditorEngine): EditorRange {
   return quill.getSelection(true) ?? { index: Math.max(0, quill.getLength() - 1), length: 0 };
 }
 
 /** Builds Quill toolbar handlers that read the latest context lazily when invoked. */
-export function createHandlers(getCtx: () => Context) {
+export function createToolbarHandlers(getCtx: () => ToolbarContext) {
   return {
     link: (value?: string, fromAction?: boolean) => {
       const ctx = getCtx();
@@ -47,7 +45,7 @@ export function createHandlers(getCtx: () => Context) {
       if (props.onClickToolbarBtn?.('link') === false) return;
 
       const quill = getEditor();
-      const range: QuillRange | null = quill.getSelection();
+      const range: EditorRange | null = quill.getSelection();
       if (!range || range.length === 0) {
         reportError(locale.noSelectionText);
         return;
@@ -150,7 +148,7 @@ export function createHandlers(getCtx: () => Context) {
 }
 
 /** Builds Quill toolbar handlers for user-provided custom link entries. */
-export function buildCustomLinkHandlers(customLink: Record<string, CustomLinkConfig>, getCtx: () => Context) {
+export function buildCustomLinkHandlers(customLink: Record<string, CustomLinkConfig>, getCtx: () => ToolbarContext) {
   const handlers: Record<string, (...args: any[]) => void> = {};
   for (const moduleName of Object.keys(customLink)) {
     handlers[`${moduleName}Entry`] = () => {

@@ -317,7 +317,7 @@ import RichEditor, { enUS, zhTW } from 'react-quill-rich-editor';
 
 | 属性 | 说明 | 类型 |
 | --- | --- | --- |
-| `onChange` | 内容变化时的回调，第一个参数为经过安全过滤的 HTML | `(html: string, delta: Delta, source: EditorSource, editor: UnprivilegedEditor) => void` |
+| `onChange` | 内容变化时的回调，第一个参数为编辑器当前 HTML | `(html: string, delta: Delta, source: EditorSource, editor: UnprivilegedEditor) => void` |
 | `onSelectionChange` | 选区变化时的回调 | `(range: EditorRange \| null, source: EditorSource, editor: UnprivilegedEditor) => void` |
 | `onFocus` | 编辑器获得焦点时的回调 | `(range: EditorRange \| null, source: EditorSource, editor: UnprivilegedEditor) => void` |
 | `onBlur` | 编辑器失去焦点时的回调 | `(range: EditorRange \| null, source: EditorSource, editor: UnprivilegedEditor) => void` |
@@ -479,11 +479,11 @@ npm run lint       # ESLint 10 + typescript-eslint
 src/
   index.ts                  公共入口（仅导出 API）
   RichEditor.tsx            主组件（状态与编排）
-  handlers.ts               Quill 工具栏 handler 工厂（延迟读取最新 context）
-  hooks/                    useQuillContext / useInsertMedia / useLinkTooltip / useFormatters
+  handlers.ts               工具栏 handler 工厂（延迟读取最新上下文）
+  hooks/                    useToolbarBridge / useInsertMedia / useLinkTooltip / useFormatters
   types.ts / constants.ts   类型与常量
-  quill/                    Quill 1.3.7 的 React 封装及纯工具函数
-  formats/                  自定义 Blot（emoji/image/link/size/video）与一次性注册
+  core/                     React 挂载桥接、引擎操作、主题与扩展注册
+  blots/                    自定义 Blot（emoji/image/link/size/video）
   modules/                  fileDrop / imageDrop / plainClipboard 模块
   components/               Toolbar、EditorModals、Icon、Tooltip、Popover、Modal、Spin、Toast
   locale/                   zh_CN / zh_TW / en_US 及类型

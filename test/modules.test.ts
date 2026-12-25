@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import FileDrop from '../src/modules/fileDrop';
 import ImageDrop from '../src/modules/imageDrop';
 import PlainClipboard from '../src/modules/plainClipboard';
-import type { QuillLike } from '../src/modules/types';
+import type { EditorLike } from '../src/modules/types';
 
-function createQuillMock(): QuillLike & { calls: any[] } {
+function createQuillMock(): EditorLike & { calls: any[] } {
   const calls: any[] = [];
   return {
     root: document.createElement('div'),

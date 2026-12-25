@@ -61,11 +61,4 @@ class Link extends Inline {
   }
 }
 
-export function sanitize(url: string, protocols: string[]): boolean {
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  const protocol = anchor.href.slice(0, anchor.href.indexOf(':'));
-  return protocols.includes(protocol);
-}
-
 export default Link;

@@ -6,6 +6,7 @@ export const DEFAULT_FONT_SIZE = '14px';
 export const DEFAULT_LINK_PREFIX = 'https://';
 export const DEFAULT_VIDEO_TYPE = 'video_link';
 export const MAX_LINK_LENGTH = 1000;
+export const MEDIA_SORT_ORDER: Record<string, number> = { other: 0, image: 1, video: 2 };
 
 export const COLORS: string[] = [
   '#E53333',

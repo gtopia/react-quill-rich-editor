@@ -1,7 +1,7 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import type { Delta } from 'quill';
 import type { RichEditorLocale } from './locale';
-import type { EditorInstance } from './quill/mixin';
+import type { EditorInstance } from './core/editorEngine';
 
 export interface EditorRange {
   index: number;

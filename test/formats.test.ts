@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { Quill } from '../src/quill/mixin';
-import { registerQuillExtensions } from '../src/formats/register';
-import LinkBlot from '../src/formats/link';
-import EmojiBlot from '../src/formats/emoji';
-import ImageBlot from '../src/formats/image';
-import VideoBlot from '../src/formats/video';
-import CustomAttrBlot from '../src/formats/size';
-import { getAttrs, setAttrs } from '../src/formats/attrs';
+import { Quill } from '../src/core/editorEngine';
+import { registerEditorExtensions } from '../src/core/register';
+import LinkBlot from '../src/blots/link';
+import EmojiBlot from '../src/blots/emoji';
+import ImageBlot from '../src/blots/image';
+import VideoBlot from '../src/blots/video';
+import CustomAttrBlot from '../src/blots/size';
+import { getAttrs, setAttrs } from '../src/blots/attrs';
 
 describe('Quill extension registration', () => {
   it('registers all custom blots and modules once', () => {
-    registerQuillExtensions();
-    registerQuillExtensions();
+    registerEditorExtensions();
+    registerEditorExtensions();
     expect(Quill.import('formats/emoji')).toBe(EmojiBlot);
     expect(Quill.import('formats/myImage')).toBe(ImageBlot);
     expect(Quill.import('formats/myVideo')).toBe(VideoBlot);

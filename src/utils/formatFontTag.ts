@@ -1,9 +1,9 @@
+import { DEFAULT_FONT_SIZE } from '../constants';
+
 const FONT_TAG_START = /(<\s*?)font(\s+)(.*?)(>)/gi;
 const FONT_TAG_END = /(<\s*?\/\s*?)font(\s*?>)/gi;
 const FONT_ATTR = /(\w+-?\w+)\s*=\s*["']\s*(.*?)\s*["']/gi;
 const DIGITS_ONLY = /^\d+$/;
-
-export const DEFAULT_FONT_SIZE = '14px';
 
 const FONT_SIZE_MAP: Record<string, string> = {
   '1': '12px',

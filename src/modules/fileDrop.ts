@@ -1,7 +1,7 @@
+import { MEDIA_SORT_ORDER } from '../constants';
 import type { InsertAttachmentInfo } from '../types';
-import type { QuillLike } from './types';
+import type { EditorLike } from './types';
 
-const SORT_ORDER: Record<string, number> = { other: 0, image: 1, video: 2 };
 const DEFAULT_ATTACHMENT_PREFIX = '[文件] ';
 
 export interface FileDropOptions {
@@ -15,11 +15,11 @@ export interface FileDropOptions {
 
 /** Quill module handling file drag-and-drop and file paste. */
 export default class FileDrop {
-  quill: QuillLike;
+  quill: EditorLike;
   customDropFile: FileDropOptions['customDropFile'];
   attachmentPrefix: string;
 
-  constructor(quill: QuillLike, options: FileDropOptions = {}) {
+  constructor(quill: EditorLike, options: FileDropOptions = {}) {
     this.quill = quill;
     this.customDropFile = options.customDropFile;
     this.attachmentPrefix = options.attachmentPrefix ?? DEFAULT_ATTACHMENT_PREFIX;
@@ -115,7 +115,7 @@ export default class FileDrop {
     if (Array.isArray(fileList)) {
       fileList
         .slice()
-        .sort((a, b) => (SORT_ORDER[b?.type ?? 'other'] ?? 0) - (SORT_ORDER[a?.type ?? 'other'] ?? 0))
+        .sort((a, b) => (MEDIA_SORT_ORDER[b?.type ?? 'other'] ?? 0) - (MEDIA_SORT_ORDER[a?.type ?? 'other'] ?? 0))
         .forEach((file) => this.handleFileInsert(file));
     } else {
       this.handleFileInsert(fileList);

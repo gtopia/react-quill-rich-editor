@@ -1,5 +1,5 @@
 import Quill from 'quill';
-import type { QuillLike } from './types';
+import type { EditorLike } from './types';
 
 const Clipboard = Quill.import('modules/clipboard');
 const Delta = Quill.import('delta');
@@ -11,10 +11,10 @@ interface PlainClipboardOptions {
 
 /** Quill clipboard module that pastes plain text and preserves custom image emojis. */
 export default class PlainClipboard extends Clipboard {
-  quill: QuillLike & { scrollIntoView?: () => void };
+  quill: EditorLike & { scrollIntoView?: () => void };
   options: PlainClipboardOptions;
 
-  constructor(quill: QuillLike & { scrollIntoView?: () => void }, options: PlainClipboardOptions = {}) {
+  constructor(quill: EditorLike & { scrollIntoView?: () => void }, options: PlainClipboardOptions = {}) {
     super(quill, { matchers: [], ...options });
     this.quill = quill;
     this.options = options;

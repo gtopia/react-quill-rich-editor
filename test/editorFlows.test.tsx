@@ -78,4 +78,18 @@ describe('editor flows after composition refactor', () => {
     expect(quill.getModule('fileDrop').attachmentPrefix).toBe('[檔案] ');
     expect(quill.getModule('fileDrop').customDropFile).toBe(customDropFile);
   });
+
+  it('recreates the engine on structural changes while keeping uncontrolled content', () => {
+    const ref = createRef<RichEditorRef>();
+    const { rerender } = render(<RichEditor ref={ref} defaultValue="<p>Hello</p>" />);
+    const first = ref.current!.getEditor();
+    first.insertText(first.getLength() - 1, ' world');
+
+    rerender(<RichEditor ref={ref} defaultValue="<p>Hello</p>" pastePlainText />);
+    const second = ref.current!.getEditor();
+
+    expect(second).not.toBe(first);
+    expect(second.root.textContent).toContain('Hello world');
+    expect(second.getModule('clipboard').options.pastePlainText).toBe(true);
+  });
 });

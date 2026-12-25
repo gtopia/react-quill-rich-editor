@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { DEFAULT_FONT_SIZE } from '../constants';
-import type { QuillInstance } from '../quill/mixin';
+import type { EditorEngine } from '../core/editorEngine';
 
 /** Formatting helpers wired to the toolbar color, background and size pickers. */
-export function useFormatters(getEditor: () => QuillInstance) {
+export function useFormatters(getEditor: () => EditorEngine) {
   const applyFormat = useCallback(
     (name: string, value: unknown) => {
       const quill = getEditor();

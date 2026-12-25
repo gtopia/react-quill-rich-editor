@@ -1,27 +1,26 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import type { RangeStatic as QuillRange } from 'quill';
-import ReactQuill, { type ReactQuillHandle } from './quill/ReactQuill';
-import { RICH_EDITOR_THEME } from './quill/theme';
+import EditorSurface, { type EditorSurfaceHandle } from './core/EditorSurface';
 import { EditorModals, type EditorModalsHandle } from './components/EditorModals';
 import { Toolbar } from './components/Toolbar';
 import { Spin } from './components/Spin';
 import { showError } from './components/Toast';
-import { DEFAULT_TOOLBAR, EMPTY_ARRAY, EMPTY_OBJECT, PREFIX } from './constants';
+import { DEFAULT_FONT_SIZE, DEFAULT_TOOLBAR, EMPTY_ARRAY, EMPTY_OBJECT, PREFIX } from './constants';
 import { useFormatters } from './hooks/useFormatters';
 import { useInsertMedia } from './hooks/useInsertMedia';
 import { useLinkTooltip } from './hooks/useLinkTooltip';
-import { useQuillContext } from './hooks/useQuillContext';
+import { useToolbarBridge } from './hooks/useToolbarBridge';
 import { zhCN } from './locale';
 import type { RichEditorLocale } from './locale';
 import type {
   CustomEmojiGroup,
   CustomInsertValueConfig,
   CustomLinkConfig,
+  EditorRange,
   RichEditorProps,
   RichEditorRef,
 } from './types';
 import { cx } from './utils/cx';
-import { DEFAULT_FONT_SIZE, formatFontTag } from './utils/formatFontTag';
+import { formatFontTag } from './utils/formatFontTag';
 
 const DEFAULT_LOCALE = zhCN;
 const DEFAULT_GET_POPUP_CONTAINER = (): HTMLElement => document.body;
@@ -81,20 +80,20 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
     setRootNode(node);
   }, []);
   const [toolbarNode, setToolbarNode] = useState<HTMLDivElement | null>(null);
-  const reactQuillRef = useRef<ReactQuillHandle>(null);
+  const surfaceRef = useRef<EditorSurfaceHandle>(null);
   const modalsRef = useRef<EditorModalsHandle>(null);
-  const curRangeRef = useRef<QuillRange | null>(null);
-  const setCurRange = useCallback((range: QuillRange | null) => {
+  const curRangeRef = useRef<EditorRange | null>(null);
+  const setCurRange = useCallback((range: EditorRange | null) => {
     curRangeRef.current = range;
   }, []);
   const clearCurRange = useCallback(() => setCurRange(null), [setCurRange]);
-  const getEditor = useCallback(() => reactQuillRef.current?.getEditor() ?? null, []);
+  const getEditor = useCallback(() => surfaceRef.current?.getEditor() ?? null, []);
 
   useImperativeHandle(
     ref,
     () => ({
-      focus: () => reactQuillRef.current?.focus(),
-      blur: () => reactQuillRef.current?.blur(),
+      focus: () => surfaceRef.current?.focus(),
+      blur: () => surfaceRef.current?.blur(),
       getEditor,
     }),
     [getEditor],
@@ -143,7 +142,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
     [getEditor, insertVideo, setCurRange, videoTagAttrs],
   );
 
-  const { baseHandlers, moduleOpts } = useQuillContext({
+  const { baseHandlers, moduleOpts } = useToolbarBridge({
     props,
     locale,
     getEditor,
@@ -231,8 +230,8 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
       </div>
 
       {toolbarNode ? (
-        <ReactQuill
-          ref={reactQuillRef}
+        <EditorSurface
+          ref={surfaceRef}
           {...(displayValue !== undefined ? { value: displayValue } : { defaultValue: initialValue })}
           className="rich-editor-body"
           modules={moduleOpts}
@@ -241,7 +240,6 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
           tabIndex={tabIndex}
           bounds={bounds ?? rootNode ?? undefined}
           scrollingContainer={scrollingContainer}
-          theme={RICH_EDITOR_THEME}
           onChange={onChange}
           onSelectionChange={handleSelectionChange}
           onFocus={onFocus}
