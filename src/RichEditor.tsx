@@ -101,6 +101,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
 
   const closeImageModal = useCallback(() => modalsRef.current?.closeImage(), []);
   const {
+    insertImage,
     insertVideo,
     pickLocalImage,
     pickLocalFile,
@@ -137,6 +138,14 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
       quill.setSelection(range);
     },
     [getEditor],
+  );
+
+  const handleImageLinkSubmit = useCallback(
+    (url: string) => {
+      insertImage({ src: url });
+      setCurRange(null);
+    },
+    [insertImage, setCurRange],
   );
 
   const handleVideoLinkSubmit = useCallback(
@@ -208,6 +217,7 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
         reportError={reportError}
         onClose={clearCurRange}
         onLinkSubmit={handleLinkSubmit}
+        onImageLinkSubmit={handleImageLinkSubmit}
         onVideoLinkSubmit={handleVideoLinkSubmit}
         onPickImage={pickLocalImage}
         onPickVideo={pickLocalVideo}

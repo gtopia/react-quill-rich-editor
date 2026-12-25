@@ -947,52 +947,87 @@
   color: var(--re-text-muted);
 }
 
-.rich-editor-video-type {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.rich-editor-video-type label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
+/* Unified source switch + content panel for image and video dialogs */
+.rich-editor-source-panel {
+  overflow: hidden;
   border: 1px solid var(--re-border);
   border-radius: 6px;
   background: var(--re-surface);
-  color: var(--re-text-secondary);
-  font-size: 14px;
-  cursor: pointer;
-  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, transform 80ms ease;
 }
 
-.rich-editor-video-type label:hover {
-  border-color: var(--re-primary);
+.rich-editor-source-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--re-border);
+  background: var(--re-surface-subtle);
+}
+
+.rich-editor-source-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 10px;
+  color: var(--re-text-secondary);
+  font-size: 13px;
+  user-select: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.rich-editor-source-tab + .rich-editor-source-tab {
+  border-left: 1px solid var(--re-border);
+}
+
+.rich-editor-source-tab:hover {
+  background: rgba(51, 126, 255, 0.04);
   color: var(--re-text);
 }
 
-.rich-editor-video-type label:active {
-  transform: translateY(1px);
-}
-
-.rich-editor-video-type label:has(input:checked) {
-  border-color: var(--re-primary);
-  background: rgba(51, 126, 255, 0.06);
+.rich-editor-source-tab:has(input:checked) {
+  background: var(--re-surface);
   color: var(--re-primary);
   font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--re-primary);
 }
 
-.rich-editor-video-type label svg {
+.rich-editor-source-tab:has(input:focus-visible) {
+  outline: 2px solid rgba(51, 126, 255, 0.45);
+  outline-offset: -2px;
+}
+
+.rich-editor-source-tab input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rich-editor-source-tab svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.rich-editor-source-content {
+  padding: 14px 16px;
+  background: var(--re-surface);
+}
+
+.rich-editor-upload-btn {
+  width: 100%;
+  gap: 8px;
+}
+
+.rich-editor-upload-btn svg {
   flex: none;
   width: 16px;
   height: 16px;
-}
-
-.rich-editor-video-type input {
-  margin: 0;
-  accent-color: var(--re-primary);
 }
 
 .rich-editor-btn {
@@ -1093,7 +1128,7 @@
   .rich-editor-btn,
   .rich-editor-color-item,
   .rich-editor-background-item,
-  .rich-editor-video-type label {
+  .rich-editor-source-tab {
     transition: none;
   }
 }

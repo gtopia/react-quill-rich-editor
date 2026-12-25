@@ -163,7 +163,7 @@ When `url` is a function, its first argument is the callback that applies the li
 
 ### Custom Image Insertion
 
-By default, clicking the image button opens a dialog and embeds locally selected images as Data URLs (which are large; production apps should upload to a server). Provide `customInsertImage` to take over:
+By default, clicking the image button opens a dialog with a "Local image / Image link" switch. Local images are embedded as Data URLs (which are large; production apps should upload to a server), while image links are inserted directly from a URL. Provide `customInsertImage` to take over local uploads:
 
 ```tsx
 <RichEditor
@@ -213,7 +213,7 @@ With `imageDrop` enabled, dropped or pasted images invoke `customDropImage`; wit
 />
 ```
 
-The video dialog always offers both "Local video" and "Video link" options. Without `customInsertVideo`, choosing a local video reads the file and inserts it as a Data URL (up to 10 MB per video); with `customInsertVideo`, your own chooser takes over so you can upload to a server and return a playback URL.
+The video dialog uses the same "Local / Link" segmented switch as the image dialog, defaults to the "Local" source just like the image dialog, and always offers both "Local video" and "Video link" options. Without `customInsertVideo`, choosing a local video reads the file and inserts it as a Data URL (up to 10 MB per video); with `customInsertVideo`, your own chooser takes over so you can upload to a server and return a playback URL.
 
 ### Custom Attachment Insertion
 
@@ -324,7 +324,7 @@ The default locale is `zhCN`; `zhTW` and `enUS` are also exported. Popovers and 
 | `customInsertAttachment` | Custom local attachment chooser; without it, local files are embedded as Data URLs | `(insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
 | `insertImageModalVisible` | Show the confirmation dialog before inserting an image; `false` calls `customInsertImage` directly | `boolean` | `true` |
 | `insertAttachmentModalVisible` | Show the confirmation dialog before inserting an attachment; `false` calls `customInsertAttachment` directly | `boolean` | `true` |
-| `insertImageTip` | Tip under the image dialog action; `true` uses the locale default | `boolean \| ReactNode` | `true` |
+| `insertImageTip` | Tip under the "Local image" source in the image dialog; `true` uses the locale default | `boolean \| ReactNode` | `true` |
 | `insertAttachmentTip` | Tip under the attachment dialog action | `ReactNode` | - |
 | `insertVideoTip` | Tip under the local video dialog action; `true` uses the locale default | `boolean \| ReactNode` | `true` |
 | `insertLinkTip` | Tip under the link dialog input | `ReactNode` | - |

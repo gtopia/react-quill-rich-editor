@@ -550,7 +550,7 @@ export function App() {
           <Example
             id="full"
             title="完整版"
-            description="展示全部内置工具栏分组，涵盖文字颜色、背景色、文字方向、标题、字体、行内代码、媒体与附件，以及格式刷。视频与附件均支持本地文件或链接插入。"
+            description="展示全部内置工具栏分组，涵盖文字颜色、背景色、文字方向、标题、字体、行内代码、媒体与附件，以及格式刷。图片与视频均支持本地文件或链接插入。"
             code={`<RichEditor
   toolbar={[
     ['link', 'bold', 'italic', 'underline'],

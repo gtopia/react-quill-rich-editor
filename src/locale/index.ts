@@ -5,6 +5,12 @@ export interface RichEditorLocale {
   rule1: string;
   rule2: string;
   PleaseEnterTheVideolinkURL: string;
+  PleaseEnterTheImagelinkURL: string;
+  imageLink: string;
+  localImage: string;
+  imageUrlEmptyTip: string;
+  imageUrlFormattingError: string;
+  imageLinkTooLongError: string;
   selectLocalVideo: string;
   videoLink: string;
   localVideo: string;

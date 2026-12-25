@@ -163,7 +163,7 @@ export function App() {
 
 ### 自定义插入图片
 
-默认点击图片按钮会弹出提示框，选择本地图片后以 Data URL 嵌入内容（体积较大，生产环境建议上传至服务器）。提供 `customInsertImage` 后可自行接管上传：
+默认点击图片按钮会弹出提示框，可在「本地图片 / 图片链接」之间切换：本地图片以 Data URL 嵌入内容（体积较大，生产环境建议上传至服务器），图片链接则按 URL 直接加载；两种来源共用同一套分段切换面板。提供 `customInsertImage` 后可自行接管本地图片上传：
 
 ```tsx
 <RichEditor
@@ -213,7 +213,7 @@ export function App() {
 />
 ```
 
-视频弹窗始终提供「本地视频 / 视频链接」两个选项：未设置 `customInsertVideo` 时，选择本地视频会读取文件并以 Data URL 插入（单个视频不超过 10 MB）；设置 `customInsertVideo` 后则改由自定义选择器接管，适合上传到服务器并返回播放地址。
+视频弹窗与图片弹窗共用同一套「本地 / 链接」分段切换面板，均默认选中「本地」来源，始终提供「本地视频 / 视频链接」两个选项：未设置 `customInsertVideo` 时，选择本地视频会读取文件并以 Data URL 插入（单个视频不超过 10 MB）；设置 `customInsertVideo` 后则改由自定义选择器接管，适合上传到服务器并返回播放地址。
 
 ### 自定义插入附件
 
@@ -324,7 +324,7 @@ import RichEditor, { enUS, zhTW } from 'react-quill-rich-editor';
 | `customInsertAttachment` | 自定义本地附件选择器；未提供时内置以 Data URL 插入本地文件 | `(insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
 | `insertImageModalVisible` | 插入图片时是否展示提示弹窗；设为 `false` 时直接调用 `customInsertImage` | `boolean` | `true` |
 | `insertAttachmentModalVisible` | 插入附件时是否展示提示弹窗；设为 `false` 时直接调用 `customInsertAttachment` | `boolean` | `true` |
-| `insertImageTip` | 图片弹窗的操作提示；`true` 使用语言包默认文案 | `boolean \| ReactNode` | `true` |
+| `insertImageTip` | 图片弹窗「本地图片」来源下的操作提示；`true` 使用语言包默认文案 | `boolean \| ReactNode` | `true` |
 | `insertAttachmentTip` | 附件弹窗的操作提示 | `ReactNode` | - |
 | `insertVideoTip` | 本地视频弹窗的操作提示；`true` 使用语言包默认文案 | `boolean \| ReactNode` | `true` |
 | `insertLinkTip` | 超链接弹窗输入框下方的提示 | `ReactNode` | - |

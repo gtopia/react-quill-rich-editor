@@ -268,7 +268,7 @@ describe('popover and modal close behavior', () => {
     );
   });
 
-  it('resets the video source tab after choosing a local video', () => {
+  it('resets the video source tab to the default local source', () => {
     const ref = createRef<RichEditorRef>();
     const customInsertVideo = vi.fn((cb: (info: any) => void) => {
       cb({ src: 'https://example.com/demo.mp4' });
@@ -279,13 +279,15 @@ describe('popover and modal close behavior', () => {
     ref.current?.focus();
 
     fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
+    fireEvent.click(screen.getByLabelText('视频链接'));
+    expect((screen.getByLabelText('视频链接') as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByLabelText('本地视频'));
     fireEvent.click(screen.getByText('选择本地视频'));
     expect(document.querySelector('.rich-editor-video-modal')).not.toBeInTheDocument();
 
     fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
-    expect((screen.getByLabelText('视频链接') as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByLabelText('本地视频') as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByLabelText('本地视频') as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText('视频链接') as HTMLInputElement).checked).toBe(false);
   });
 
   it('inserts a local attachment via Data URL without a custom handler', async () => {
@@ -325,9 +327,9 @@ describe('popover and modal close behavior', () => {
     fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
     expect(screen.getByLabelText('本地视频')).toBeInTheDocument();
     expect(screen.getByLabelText('视频链接')).toBeInTheDocument();
-    expect((screen.getByLabelText('视频链接') as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText('本地视频') as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText('视频链接') as HTMLInputElement).checked).toBe(false);
 
-    fireEvent.click(screen.getByLabelText('本地视频'));
     fireEvent.click(screen.getByText('选择本地视频'));
     expect(document.querySelector('.rich-editor-video-modal')).not.toBeInTheDocument();
 
@@ -344,6 +346,62 @@ describe('popover and modal close behavior', () => {
         'data:video/mp4;base64,',
       );
     });
+  });
+
+  it('offers both local image and image link and inserts an image URL', async () => {
+    const ref = createRef<RichEditorRef>();
+    const originalCreate = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation(((tag: string, options?: ElementCreationOptions) => {
+      const el = originalCreate(tag, options);
+      if (tag === 'img') {
+        Object.defineProperties(el, {
+          naturalWidth: { value: 120 },
+          naturalHeight: { value: 80 },
+        });
+        queueMicrotask(() => (el as HTMLImageElement).onload?.(new Event('load')));
+      }
+      return el;
+    }) as typeof document.createElement);
+
+    const { container } = render(<RichEditor ref={ref} toolbar={[['image']]} />);
+    ref.current?.focus();
+
+    fireEvent.click(container.querySelector('button.ql-image') as HTMLElement);
+    expect((screen.getByLabelText('本地图片') as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText('图片链接') as HTMLInputElement).checked).toBe(false);
+
+    fireEvent.click(screen.getByLabelText('图片链接'));
+    const input = document.querySelector('.rich-editor-image-url-input') as HTMLInputElement;
+    expect(input).toHaveAccessibleName('请输入图片链接URL');
+    fireEvent.change(input, { target: { value: 'https://example.com/pic.png' } });
+    fireEvent.click(screen.getByText('确定'));
+
+    expect(document.querySelector('.rich-editor-image-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(ref.current?.getEditor().root.querySelector('img')?.getAttribute('src')).toBe(
+        'https://example.com/pic.png',
+      );
+    });
+  });
+
+  it('validates image link URLs before submitting', () => {
+    const onError = vi.fn();
+    const { container } = render(<RichEditor toolbar={[['image']]} onError={onError} />);
+    fireEvent.click(container.querySelector('button.ql-image') as HTMLElement);
+    fireEvent.click(screen.getByLabelText('图片链接'));
+
+    const input = document.querySelector('.rich-editor-image-url-input') as HTMLInputElement;
+    fireEvent.click(screen.getByText('确定'));
+    expect(onError).toHaveBeenLastCalledWith('图片链接URL不得为空');
+    expect(document.querySelector('.rich-editor-image-modal')).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: 'not-a-url' } });
+    fireEvent.click(screen.getByText('确定'));
+    expect(onError).toHaveBeenLastCalledWith('图片链接URL格式错误');
+
+    fireEvent.change(input, { target: { value: `https://example.com/${'a'.repeat(1000)}` } });
+    fireEvent.click(screen.getByText('确定'));
+    expect(onError).toHaveBeenLastCalledWith('图片链接不得超过1000个字');
   });
 
   it('supports Quill header, font, inline code and text direction formats', () => {

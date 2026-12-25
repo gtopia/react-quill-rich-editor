@@ -69,6 +69,7 @@ describe('editor flows after composition refactor', () => {
     ref.current?.focus();
 
     fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
+    fireEvent.click(screen.getByLabelText('视频链接'));
     const input = document.querySelector('.rich-editor-video-url-input') as HTMLInputElement;
     expect(input).toHaveAccessibleName('请输入视频链接URL');
     fireEvent.change(input, { target: { value: 'https://example.com/v.mp4' } });

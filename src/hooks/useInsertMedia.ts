@@ -110,9 +110,13 @@ export function useInsertMedia(options: InsertMediaOptions) {
     };
 
     if (normalized.width == null || normalized.height == null) {
-      getImageSize(normalized.src, (width, height) => {
-        doInsert({ ...normalized, width, height });
-      });
+      getImageSize(
+        normalized.src,
+        (width, height) => {
+          doInsert({ ...normalized, width, height });
+        },
+        () => reportError(locale.noPicSrcTip),
+      );
     } else {
       doInsert(normalized);
     }
