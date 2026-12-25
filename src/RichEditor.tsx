@@ -127,6 +127,8 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
     getCurrentSize,
     getCurrentHeader,
     getCurrentFont,
+    getCurrentColor,
+    getCurrentBackground,
   } = useFormatters(getEditor);
 
   const handleLinkSubmit = useCallback(
@@ -245,6 +247,8 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
           getCurrentSize={getCurrentSize}
           getCurrentHeader={getCurrentHeader}
           getCurrentFont={getCurrentFont}
+          getCurrentColor={getCurrentColor}
+          getCurrentBackground={getCurrentBackground}
           onSaveSelectionFormat={saveSelectionFormat}
           onUnsaveSelectionFormat={unsaveSelectionFormat}
         />

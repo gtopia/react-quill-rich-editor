@@ -96,24 +96,26 @@ const DefaultEmojiPanel = React.memo(function DefaultEmojiPanel({ locale }: { lo
   );
 });
 
-const COLOR_GRID = (colors: string[], type: 'color' | 'background') => (
+const COLOR_GRID = (colors: string[], type: 'color' | 'background', activeColor: string) => (
   <div className="rich-editor-color-grid">
-    {colors.map((color, index) => (
-      <button
-        type="button"
-        key={`${type}_${index}`}
-        className={`rich-editor-${type}-item`}
-        style={{ backgroundColor: color }}
-        title={color}
-        aria-label={color}
-        data-color={color}
-      />
-    ))}
+    {colors.map((color, index) => {
+      const active = color.toLowerCase() === activeColor;
+      return (
+        <div key={`${type}_${index}`} className={cx('rich-editor-color-cell', active && 'active')}>
+          <button
+            type="button"
+            className={`rich-editor-${type}-item`}
+            style={{ backgroundColor: color }}
+            title={color}
+            aria-label={color}
+            aria-pressed={active}
+            data-color={color}
+          />
+        </div>
+      );
+    })}
   </div>
 );
-
-const DEFAULT_COLOR_PANEL = COLOR_GRID(COLORS, 'color');
-const DEFAULT_BACKGROUND_PANEL = COLOR_GRID(COLORS, 'background');
 
 const ICON_BY_NAME: Record<string, IconName> = {
   link: 'link',
@@ -168,6 +170,8 @@ export interface ToolbarProps {
   getCurrentSize: () => string | null;
   getCurrentHeader: () => string;
   getCurrentFont: () => string;
+  getCurrentColor: () => string;
+  getCurrentBackground: () => string;
   onSaveSelectionFormat: () => void;
   onUnsaveSelectionFormat: () => void;
 }
@@ -268,6 +272,8 @@ export const Toolbar = React.memo(function Toolbar({
   getCurrentSize,
   getCurrentHeader,
   getCurrentFont,
+  getCurrentColor,
+  getCurrentBackground,
   onSaveSelectionFormat,
   onUnsaveSelectionFormat,
 }: ToolbarProps) {
@@ -276,6 +282,8 @@ export const Toolbar = React.memo(function Toolbar({
   const [curSize, setCurSize] = useState<string | null>(null);
   const [curHeader, setCurHeader] = useState('');
   const [curFont, setCurFont] = useState('');
+  const [curColor, setCurColor] = useState('');
+  const [curBackground, setCurBackground] = useState('');
   const [ivSearchValue, setIvSearchValue] = useState('');
 
   const closePopover = () => {
@@ -291,6 +299,8 @@ export const Toolbar = React.memo(function Toolbar({
         setCurSize(getCurrentSize());
         setCurHeader(getCurrentHeader());
         setCurFont(getCurrentFont());
+        setCurColor(getCurrentColor());
+        setCurBackground(getCurrentBackground());
       } else {
         setIvSearchValue('');
       }
@@ -579,7 +589,7 @@ export const Toolbar = React.memo(function Toolbar({
       }
       case 'color': {
         const colors = Array.isArray(value) && value.length ? value : COLORS;
-        const panel = colors === COLORS ? DEFAULT_COLOR_PANEL : COLOR_GRID(colors, 'color');
+        const panel = COLOR_GRID(colors, 'color', curColor);
         return (
           <Popover
             key={key}
@@ -606,7 +616,7 @@ export const Toolbar = React.memo(function Toolbar({
       }
       case 'background': {
         const colors = Array.isArray(value) && value.length ? value : COLORS;
-        const panel = colors === COLORS ? DEFAULT_BACKGROUND_PANEL : COLOR_GRID(colors, 'background');
+        const panel = COLOR_GRID(colors, 'background', curBackground);
         return (
           <Popover
             key={key}
@@ -734,12 +744,12 @@ export const Toolbar = React.memo(function Toolbar({
           <Popover
             key={key}
             content={
-              <div className="rich-editor-size-list" onClick={handleSizeClick}>
+              <div className="rich-editor-option-list" onClick={handleSizeClick}>
                 {sizes.map((size, index) => (
                   <button
                     type="button"
                     key={`size_${index}`}
-                    className={cx('rich-editor-size-item', size.trim() === curSize && 'active')}
+                    className={cx('rich-editor-option-item', size.trim() === curSize && 'active')}
                     data-size={size}
                     style={{ fontSize: size }}
                   >

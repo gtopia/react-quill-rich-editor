@@ -554,31 +554,6 @@
   font-family: var(--re-font);
 }
 
-.rich-editor-size-list {
-  padding: 6px 0;
-  min-width: 96px;
-}
-
-.rich-editor-size-item {
-  display: block;
-  width: 100%;
-  padding: 5px 14px;
-  border: none;
-  background: transparent;
-  text-align: left;
-  color: var(--re-text);
-  cursor: pointer;
-}
-
-.rich-editor-size-item:hover {
-  background: var(--re-hover);
-}
-
-.rich-editor-size-item.active {
-  color: var(--re-primary);
-  font-weight: 600;
-}
-
 .rich-editor-option-list {
   padding: 6px 0;
   min-width: 128px;
@@ -609,9 +584,23 @@
 
 .rich-editor-color-grid {
   display: grid;
-  grid-template-columns: repeat(6, 26px);
+  grid-template-columns: repeat(6, 30px);
   gap: 4px;
   padding: 10px;
+}
+
+.rich-editor-color-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  background: transparent;
+}
+
+.rich-editor-color-cell.active {
+  background: rgba(51, 126, 255, 0.06);
 }
 
 .rich-editor-color-item,
@@ -625,10 +614,16 @@
   transition: transform 100ms ease, box-shadow 100ms ease;
 }
 
-.rich-editor-color-item:hover,
-.rich-editor-background-item:hover {
-  transform: scale(1.08);
+.rich-editor-color-cell.active .rich-editor-color-item,
+.rich-editor-color-cell.active .rich-editor-background-item,
+.rich-editor-color-cell:hover .rich-editor-color-item,
+.rich-editor-color-cell:hover .rich-editor-background-item {
   box-shadow: 0 0 0 2px var(--re-primary);
+}
+
+.rich-editor-color-cell:hover .rich-editor-color-item,
+.rich-editor-color-cell:hover .rich-editor-background-item {
+  transform: scale(1.08);
 }
 
 /* Emoji picker */

@@ -183,7 +183,7 @@ describe('popover and modal close behavior', () => {
     expect(quill.root.innerHTML).toContain('background-color:');
 
     fireEvent.click(container.querySelector('[aria-label="文字大小"]') as HTMLElement);
-    fireEvent.click(document.querySelector('.rich-editor-size-item') as HTMLElement);
+    fireEvent.click(document.querySelector('.rich-editor-size-popover .rich-editor-option-item') as HTMLElement);
     expect(document.querySelector('.rich-editor-size-popover')).not.toBeInTheDocument();
     expect(quill.root.innerHTML).toContain('font-size:');
   });
@@ -462,6 +462,57 @@ describe('popover and modal close behavior', () => {
     fireEvent.click(document.querySelector('[data-header=""]') as HTMLElement);
     expect(quill.root.innerHTML).not.toContain('<h2');
     expect(quill.getFormat(0, 5).header).toBeFalsy();
+  });
+
+  it('shares the same active option highlight across size, color and background pickers', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(
+      <RichEditor
+        ref={ref}
+        defaultValue="<p>Hello</p>"
+        toolbar={[[{ header: ['1', '2'] }], ['font'], ['size'], ['color'], ['background']]}
+      />,
+    );
+    const quill = ref.current!.getEditor();
+    quill.setSelection(0, 5);
+
+    // Size uses the same option-item list and active highlight as heading and font.
+    fireEvent.click(container.querySelector('[aria-label="文字大小"]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-size-popover .rich-editor-option-list')).toBeInTheDocument();
+    expect(document.querySelector('[data-size="14px"]')).toHaveClass('rich-editor-option-item', 'active');
+    fireEvent.click(document.querySelector('[data-size="18px"]') as HTMLElement);
+    expect(quill.getFormat(0, 5).customAttr).toEqual({ fontSize: '18px' });
+
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('[aria-label="文字大小"]') as HTMLElement);
+    expect(document.querySelector('[data-size="18px"]')).toHaveClass('active');
+    fireEvent.click(document.querySelector('[data-size="18px"]') as HTMLElement);
+
+    // Text color highlights the active swatch with the same tinted active cell.
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('[aria-label="文字颜色"]') as HTMLElement);
+    fireEvent.click(document.querySelector('[data-color="#E53333"]') as HTMLElement);
+    expect(String(quill.getFormat(0, 5).color).toLowerCase()).toBe('#e53333');
+
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('[aria-label="文字颜色"]') as HTMLElement);
+    expect(document.querySelector('[data-color="#E53333"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelectorAll('.rich-editor-color-popover .rich-editor-color-cell.active')).toHaveLength(1);
+    fireEvent.click(document.querySelector('[data-color="#E53333"]') as HTMLElement);
+
+    // Background color follows the same rule.
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('[aria-label="背景色"]') as HTMLElement);
+    fireEvent.click(document.querySelector('.rich-editor-background-popover [data-color="#337FE5"]') as HTMLElement);
+    expect(String(quill.getFormat(0, 5).background).toLowerCase()).toBe('#337fe5');
+
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('[aria-label="背景色"]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-background-popover [data-color="#337FE5"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(document.querySelectorAll('.rich-editor-background-popover .rich-editor-color-cell.active')).toHaveLength(1);
   });
 
   it('does not duplicate the custom link tooltip with a native title', () => {
