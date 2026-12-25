@@ -2,7 +2,7 @@ import { createRef } from 'react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import RichEditor from '../src';
 import type { RichEditorRef } from '../src';
 
@@ -288,10 +288,64 @@ describe('popover and modal close behavior', () => {
     expect((screen.getByLabelText('本地视频') as HTMLInputElement).checked).toBe(false);
   });
 
-  it('disables the attachment action when no custom attachment handler is provided', () => {
-    const { container } = render(<RichEditor toolbar={[['attachment']]} />);
+  it('inserts a local attachment via Data URL without a custom handler', async () => {
+    const ref = createRef<RichEditorRef>();
+    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
+    const { container } = render(<RichEditor ref={ref} toolbar={[['attachment']]} />);
+    ref.current?.focus();
+
     fireEvent.click(container.querySelector('button.ql-attachment') as HTMLElement);
-    expect(screen.getByText('选择本地文件').closest('button')).toBeDisabled();
+    const button = screen.getByText('选择本地文件').closest('button')!;
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    expect(document.querySelector('.rich-editor-attachment-modal')).not.toBeInTheDocument();
+    expect(clickSpy).toHaveBeenCalled();
+
+    const input = document.querySelector('input.rich-editor-hidden-file-input') as HTMLInputElement;
+    expect(input).toBeTruthy();
+    Object.defineProperty(input, 'files', {
+      value: [new File(['hello'], 'notes.txt', { type: 'text/plain' })],
+      configurable: true,
+    });
+    fireEvent.change(input);
+
+    await waitFor(() => {
+      expect(ref.current?.getEditor().root.textContent).toContain('[文件] notes.txt');
+    });
+    expect(ref.current?.getEditor().root.innerHTML).toContain('data-ql-link-type="attachment"');
+    expect(ref.current?.getEditor().root.innerHTML).toContain('data:text/plain;base64,');
+  });
+
+  it('offers both local video and video link and inserts a local video via Data URL', async () => {
+    const ref = createRef<RichEditorRef>();
+    vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
+    const { container } = render(<RichEditor ref={ref} toolbar={[['video']]} />);
+    ref.current?.focus();
+
+    fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
+    expect(screen.getByLabelText('本地视频')).toBeInTheDocument();
+    expect(screen.getByLabelText('视频链接')).toBeInTheDocument();
+    expect((screen.getByLabelText('视频链接') as HTMLInputElement).checked).toBe(true);
+
+    fireEvent.click(screen.getByLabelText('本地视频'));
+    fireEvent.click(screen.getByText('选择本地视频'));
+    expect(document.querySelector('.rich-editor-video-modal')).not.toBeInTheDocument();
+
+    const input = document.querySelector('input.rich-editor-hidden-file-input') as HTMLInputElement;
+    expect(input.accept).toContain('video/mp4');
+    Object.defineProperty(input, 'files', {
+      value: [new File(['fake-video'], 'demo.mp4', { type: 'video/mp4' })],
+      configurable: true,
+    });
+    fireEvent.change(input);
+
+    await waitFor(() => {
+      expect(ref.current?.getEditor().root.querySelector('video')?.getAttribute('src')).toContain(
+        'data:video/mp4;base64,',
+      );
+    });
+  });
+
   it('supports Quill header, font, inline code and text direction formats', () => {
     const ref = createRef<RichEditorRef>();
     const { container } = render(

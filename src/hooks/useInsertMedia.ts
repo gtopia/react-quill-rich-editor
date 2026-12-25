@@ -6,9 +6,27 @@ import type { EditorRange, InsertAttachmentInfo, InsertImageInfo, InsertVideoInf
 import { getImageSize } from '../utils/getImageSize';
 import { useLatest } from '../utils/useLatest';
 
-const FILE_ACCEPT = 'image/jpg, image/jpeg, image/png, image/gif, image/bmp';
+const IMAGE_ACCEPT = 'image/jpg, image/jpeg, image/png, image/gif, image/bmp';
+const VIDEO_ACCEPT = 'video/mp4, video/3gpp, video/quicktime, video/webm';
+const MAX_LOCAL_VIDEO_SIZE = 10 * 1024 * 1024;
+
+type InputKind = 'image' | 'video' | 'attachment';
+
 function sortByMediaType(a: InsertAttachmentInfo, b: InsertAttachmentInfo): number {
   return (MEDIA_SORT_ORDER[b?.type ?? 'other'] ?? 0) - (MEDIA_SORT_ORDER[a?.type ?? 'other'] ?? 0);
+}
+
+function inferAttachmentType(file: File): InsertAttachmentInfo['type'] {
+  if (file.type.startsWith('image/')) return 'image';
+  if (file.type.startsWith('video/')) return 'video';
+  return 'other';
+}
+
+function readAsDataUrl(file: File, onLoad: (url: string) => void, onError: () => void): void {
+  const reader = new FileReader();
+  reader.onload = () => onLoad(String(reader.result ?? ''));
+  reader.onerror = () => onError();
+  reader.readAsDataURL(file);
 }
 
 export interface InsertMediaOptions {
@@ -27,12 +45,47 @@ export interface InsertMediaOptions {
 /** Media insertion pipelines shared by modals, toolbar actions and custom choosers. */
 export function useInsertMedia(options: InsertMediaOptions) {
   const optionsRef = useLatest(options);
-  const localImageInputRef = useRef<HTMLInputElement | null>(null);
+  const inputsRef = useRef<Record<InputKind, HTMLInputElement | null>>({
+    image: null,
+    video: null,
+    attachment: null,
+  });
+  const onFilesRef = useRef<Record<InputKind, ((files: File[]) => void) | null>>({
+    image: null,
+    video: null,
+    attachment: null,
+  });
 
   useEffect(
     () => () => {
-      localImageInputRef.current?.remove();
-      localImageInputRef.current = null;
+      for (const kind of ['image', 'video', 'attachment'] as const) {
+        inputsRef.current[kind]?.remove();
+        inputsRef.current[kind] = null;
+        onFilesRef.current[kind] = null;
+      }
+    },
+    [],
+  );
+
+  const getHiddenInput = useCallback(
+    (kind: InputKind, accept: string, multiple: boolean, onFiles: (files: File[]) => void) => {
+      onFilesRef.current[kind] = onFiles;
+      let input = inputsRef.current[kind];
+      if (!input) {
+        input = document.createElement('input');
+        input.type = 'file';
+        if (accept) input.accept = accept;
+        input.multiple = multiple;
+        input.className = 'rich-editor-hidden-file-input';
+        input.addEventListener('change', () => {
+          const files = input?.files ? Array.from(input.files) : [];
+          if (input) input.value = '';
+          if (files.length) onFilesRef.current[kind]?.(files);
+        });
+        inputsRef.current[kind] = input;
+        document.body.appendChild(input);
+      }
+      return input;
     },
     [],
   );
@@ -134,30 +187,17 @@ export function useInsertMedia(options: InsertMediaOptions) {
       });
       return;
     }
-    let input = localImageInputRef.current;
-    if (!input) {
-      input = document.createElement('input');
-      input.type = 'file';
-      input.accept = FILE_ACCEPT;
-      input.multiple = true;
-      input.className = 'rich-editor-hidden-file-input';
-      input.addEventListener('change', () => {
-        const files = input?.files;
-        if (!files?.length) return;
-        for (let i = 0; i < files.length; i++) {
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            insertImage({ src: String(event.target?.result ?? '') });
-            if (input) input.value = '';
-          };
-          reader.readAsDataURL(files[i]);
-        }
-      });
-      localImageInputRef.current = input;
-      document.body.appendChild(input);
-    }
+    const input = getHiddenInput('image', IMAGE_ACCEPT, true, (files) => {
+      for (const file of files) {
+        readAsDataUrl(
+          file,
+          (src) => insertImage({ src }),
+          () => optionsRef.current.reportError(optionsRef.current.locale.noPicSrcTip),
+        );
+      }
+    });
     input.click();
-  }, [insertImage, optionsRef]);
+  }, [getHiddenInput, insertImage, optionsRef]);
 
   const pickLocalFile = useCallback(() => {
     const { customInsertAttachment: customChooser, setCurRange } = optionsRef.current;
@@ -166,8 +206,31 @@ export function useInsertMedia(options: InsertMediaOptions) {
         insertAttachments(result);
         setCurRange(null);
       });
+      return;
     }
-  }, [insertAttachments, optionsRef]);
+    const input = getHiddenInput('attachment', '', true, (files) => {
+      const collected: InsertAttachmentInfo[] = [];
+      let pending = files.length;
+      const finish = () => {
+        pending -= 1;
+        if (pending === 0 && collected.length) insertAttachments(collected);
+      };
+      for (const file of files) {
+        readAsDataUrl(
+          file,
+          (url) => {
+            collected.push({ url, name: file.name, type: inferAttachmentType(file) });
+            finish();
+          },
+          () => {
+            optionsRef.current.reportError(optionsRef.current.locale.noFileInfoTip);
+            finish();
+          },
+        );
+      }
+    });
+    input.click();
+  }, [getHiddenInput, insertAttachments, optionsRef]);
 
   const pickLocalVideo = useCallback(() => {
     const {
@@ -179,11 +242,9 @@ export function useInsertMedia(options: InsertMediaOptions) {
       setCurRange,
       videoTagAttrs,
     } = optionsRef.current;
-    if (typeof customChooser !== 'function') return;
-    customChooser((result) => {
+    const insertInfos = (values: InsertVideoInfo[]) => {
       const quill = getEditor();
       if (!quill) return;
-      const values = Array.isArray(result) ? result : [result];
       for (const info of values) {
         if (info.src == null) {
           reportError(locale.noVideoLinkErrorTip);
@@ -195,8 +256,28 @@ export function useInsertMedia(options: InsertMediaOptions) {
         setCurRange(null);
       }
       setCurRange(null);
+    };
+
+    if (typeof customChooser === 'function') {
+      customChooser((result) => insertInfos(Array.isArray(result) ? result : [result]));
+      return;
+    }
+
+    const input = getHiddenInput('video', VIDEO_ACCEPT, false, (files) => {
+      for (const file of files) {
+        if (file.size > MAX_LOCAL_VIDEO_SIZE) {
+          reportError(locale.rule1);
+          continue;
+        }
+        readAsDataUrl(
+          file,
+          (src) => insertInfos([{ src }]),
+          () => reportError(locale.VideoCantPlayTip),
+        );
+      }
     });
-  }, [insertVideo, optionsRef]);
+    input.click();
+  }, [getHiddenInput, insertVideo, optionsRef]);
 
   return { insertImage, insertVideo, insertAttachments, pickLocalImage, pickLocalFile, pickLocalVideo };
 }

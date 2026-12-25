@@ -948,19 +948,50 @@
 }
 
 .rich-editor-video-type {
-  display: flex;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   margin-bottom: 18px;
 }
 
 .rich-editor-video-type label {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--re-border);
+  border-radius: 6px;
+  background: var(--re-surface);
+  color: var(--re-text-secondary);
+  font-size: 14px;
   cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+.rich-editor-video-type label:hover {
+  border-color: var(--re-primary);
+  color: var(--re-text);
+}
+
+.rich-editor-video-type label:active {
+  transform: translateY(1px);
+}
+
+.rich-editor-video-type label:has(input:checked) {
+  border-color: var(--re-primary);
+  background: rgba(51, 126, 255, 0.06);
+  color: var(--re-primary);
+  font-weight: 600;
+}
+
+.rich-editor-video-type label svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .rich-editor-video-type input {
+  margin: 0;
   accent-color: var(--re-primary);
 }
 
@@ -1061,7 +1092,8 @@
   .rich-editor-action,
   .rich-editor-btn,
   .rich-editor-color-item,
-  .rich-editor-background-item {
+  .rich-editor-background-item,
+  .rich-editor-video-type label {
     transition: none;
   }
 }

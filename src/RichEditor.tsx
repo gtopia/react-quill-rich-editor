@@ -205,8 +205,6 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
         insertImageTip={insertImageTip}
         insertAttachmentTip={insertAttachmentTip}
         insertVideoTip={insertVideoTip}
-        supportLocalVideo={typeof customInsertVideo === 'function'}
-        supportLocalAttachment={Boolean(customInsertAttachment)}
         reportError={reportError}
         onClose={clearCurRange}
         onLinkSubmit={handleLinkSubmit}

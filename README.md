@@ -213,7 +213,7 @@ export function App() {
 />
 ```
 
-提供 `customInsertVideo` 后，视频弹窗会出现「本地视频 / 视频链接」两个选项；未提供时仅支持输入视频链接 URL。
+视频弹窗始终提供「本地视频 / 视频链接」两个选项：未设置 `customInsertVideo` 时，选择本地视频会读取文件并以 Data URL 插入（单个视频不超过 10 MB）；设置 `customInsertVideo` 后则改由自定义选择器接管，适合上传到服务器并返回播放地址。
 
 ### 自定义插入附件
 
@@ -225,7 +225,7 @@ export function App() {
 />
 ```
 
-附件以带 `data-ql-link-type="attachment"`、`download` 与 `contenteditable="false"` 的超链接形式插入，显示文本前缀取自 `locale.file`（简体中文 `[文件] `、繁体中文 `[檔案] `、英文 `[File] `）。设置 `insertAttachmentModalVisible={false}` 可跳过提示弹窗。
+未提供 `customInsertAttachment` 时，点击「选择本地文件」会读取本地文件并以 Data URL 作为附件地址插入；大文件建议提供 `customInsertAttachment` 上传到服务器。附件以带 `data-ql-link-type="attachment"`、`download` 与 `contenteditable="false"` 的超链接形式插入，显示文本前缀取自 `locale.file`（简体中文 `[文件] `、繁体中文 `[檔案] `、英文 `[File] `）。设置 `insertAttachmentModalVisible={false}` 可跳过提示弹窗。
 
 ### 自定义拖入 / 粘贴文件
 
@@ -320,8 +320,8 @@ import RichEditor, { enUS, zhTW } from 'react-quill-rich-editor';
 | `customDropImage` | 自定义拖入 / 粘贴图片上传逻辑，`imageDrop` 为 `true` 时有效 | `(files: FileList \| DataTransferItemList, insert: InsertCallback<InsertImageInfo>) => void` | - |
 | `customDropFile` | 自定义拖入 / 粘贴文件上传逻辑，`fileDrop` 为 `true` 时有效 | `(files: FileList \| DataTransferItemList, insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
 | `customInsertImage` | 自定义点击插入图片 / 选择本地图片的逻辑 | `(insert: InsertCallback<InsertImageInfo>) => void` | - |
-| `customInsertVideo` | 自定义插入视频的逻辑；提供后视频弹窗显示「本地视频」选项 | `(insert: InsertCallback<InsertVideoInfo>) => void` | - |
-| `customInsertAttachment` | 自定义插入附件的逻辑 | `(insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
+| `customInsertVideo` | 自定义本地视频选择器；未提供时内置以 Data URL 插入本地视频（≤10 MB） | `(insert: InsertCallback<InsertVideoInfo>) => void` | - |
+| `customInsertAttachment` | 自定义本地附件选择器；未提供时内置以 Data URL 插入本地文件 | `(insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
 | `insertImageModalVisible` | 插入图片时是否展示提示弹窗；设为 `false` 时直接调用 `customInsertImage` | `boolean` | `true` |
 | `insertAttachmentModalVisible` | 插入附件时是否展示提示弹窗；设为 `false` 时直接调用 `customInsertAttachment` | `boolean` | `true` |
 | `insertImageTip` | 图片弹窗的操作提示；`true` 使用语言包默认文案 | `boolean \| ReactNode` | `true` |

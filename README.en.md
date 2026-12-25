@@ -213,7 +213,7 @@ With `imageDrop` enabled, dropped or pasted images invoke `customDropImage`; wit
 />
 ```
 
-Once `customInsertVideo` is provided, the video dialog offers both "Local video" and "Video link" options; otherwise only a video URL can be entered.
+The video dialog always offers both "Local video" and "Video link" options. Without `customInsertVideo`, choosing a local video reads the file and inserts it as a Data URL (up to 10 MB per video); with `customInsertVideo`, your own chooser takes over so you can upload to a server and return a playback URL.
 
 ### Custom Attachment Insertion
 
@@ -225,7 +225,7 @@ Once `customInsertVideo` is provided, the video dialog offers both "Local video"
 />
 ```
 
-Attachments are inserted as links with `data-ql-link-type="attachment"`, `download`, and `contenteditable="false"`. Their display text prefix comes from `locale.file` (`[文件] ` in Simplified Chinese, `[檔案] ` in Traditional Chinese, `[File] ` in English). Set `insertAttachmentModalVisible={false}` to skip the dialog.
+Without `customInsertAttachment`, clicking "Select local file" reads the chosen files and inserts them as Data URL attachments; for large files, provide `customInsertAttachment` to upload them to a server. Attachments are inserted as links with `data-ql-link-type="attachment"`, `download`, and `contenteditable="false"`. Their display text prefix comes from `locale.file` (`[文件] ` in Simplified Chinese, `[檔案] ` in Traditional Chinese, `[File] ` in English). Set `insertAttachmentModalVisible={false}` to skip the dialog.
 
 ### Custom File Drag-and-Drop / Paste
 
@@ -320,8 +320,8 @@ The default locale is `zhCN`; `zhTW` and `enUS` are also exported. Popovers and 
 | `customDropImage` | Custom image upload for drag-and-drop / paste; effective when `imageDrop` is `true` | `(files: FileList \| DataTransferItemList, insert: InsertCallback<InsertImageInfo>) => void` | - |
 | `customDropFile` | Custom file upload for drag-and-drop / paste; effective when `fileDrop` is `true` | `(files: FileList \| DataTransferItemList, insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
 | `customInsertImage` | Custom image chooser for the image dialog / toolbar button | `(insert: InsertCallback<InsertImageInfo>) => void` | - |
-| `customInsertVideo` | Custom video insertion flow; enables the "Local video" option in the video dialog | `(insert: InsertCallback<InsertVideoInfo>) => void` | - |
-| `customInsertAttachment` | Custom attachment chooser for the attachment dialog | `(insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
+| `customInsertVideo` | Custom local video chooser; without it, local videos are embedded as Data URLs (≤10 MB) | `(insert: InsertCallback<InsertVideoInfo>) => void` | - |
+| `customInsertAttachment` | Custom local attachment chooser; without it, local files are embedded as Data URLs | `(insert: InsertCallback<InsertAttachmentInfo>) => void` | - |
 | `insertImageModalVisible` | Show the confirmation dialog before inserting an image; `false` calls `customInsertImage` directly | `boolean` | `true` |
 | `insertAttachmentModalVisible` | Show the confirmation dialog before inserting an attachment; `false` calls `customInsertAttachment` directly | `boolean` | `true` |
 | `insertImageTip` | Tip under the image dialog action; `true` uses the locale default | `boolean \| ReactNode` | `true` |

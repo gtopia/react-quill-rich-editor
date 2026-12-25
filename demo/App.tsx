@@ -624,6 +624,10 @@ export function App() {
                     <td>自定义图片插入与拖入/粘贴上传逻辑</td>
                   </tr>
                   <tr>
+                    <td><code>customInsertVideo</code> / <code>customInsertAttachment</code></td>
+                    <td>自定义视频与附件选择器；不传时内置以 Data URL 插入本地文件</td>
+                  </tr>
+                  <tr>
                     <td><code>imageDrop</code> / <code>fileDrop</code></td>
                     <td>开启图片或文件拖入/粘贴；启用 fileDrop 时 imageDrop 失效</td>
                   </tr>

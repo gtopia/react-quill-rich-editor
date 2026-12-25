@@ -2,6 +2,7 @@ import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { DEFAULT_LINK_PREFIX, DEFAULT_VIDEO_TYPE, MAX_LINK_LENGTH } from '../constants';
 import type { RichEditorLocale } from '../locale';
+import { Icon } from './Icon';
 import { Modal } from './Modal';
 
 export interface EditorModalsHandle {
@@ -20,8 +21,6 @@ export interface EditorModalsProps {
   insertImageTip?: boolean | ReactNode;
   insertAttachmentTip?: ReactNode;
   insertVideoTip?: boolean | ReactNode;
-  supportLocalVideo: boolean;
-  supportLocalAttachment: boolean;
   reportError: (message: string) => void;
   onClose: () => void;
   onLinkSubmit: (url: string) => void;
@@ -42,8 +41,6 @@ export const EditorModals = forwardRef<EditorModalsHandle, EditorModalsProps>(fu
     insertImageTip,
     insertAttachmentTip,
     insertVideoTip,
-    supportLocalVideo,
-    supportLocalAttachment,
     reportError,
     onClose,
     onLinkSubmit,
@@ -75,7 +72,10 @@ export const EditorModals = forwardRef<EditorModalsHandle, EditorModalsProps>(fu
         setShowLinkModal(false);
         setDefaultInputLink(DEFAULT_LINK_PREFIX);
       },
-      openVideo: () => setShowVideoModal(true),
+      openVideo: () => {
+        setCurVideoType(DEFAULT_VIDEO_TYPE);
+        setShowVideoModal(true);
+      },
       openImage: () => setShowImageModal(true),
       closeImage: () => setShowImageModal(false),
       openAttachment: () => setShowAttachmentModal(true),
@@ -199,7 +199,6 @@ export const EditorModals = forwardRef<EditorModalsHandle, EditorModalsProps>(fu
         <button
           type="button"
           className="rich-editor-btn rich-editor-btn-primary"
-          disabled={!supportLocalAttachment}
           onClick={() => {
             setShowAttachmentModal(false);
             onPickAttachment();
@@ -221,19 +220,18 @@ export const EditorModals = forwardRef<EditorModalsHandle, EditorModalsProps>(fu
         onCancel={handleVideoModalCancel}
         getPopupContainer={getPopupContainer}
       >
-        <div className="rich-editor-video-type" role="radiogroup">
-          {supportLocalVideo ? (
-            <label>
-              <input
-                type="radio"
-                name="rich-editor-video-type"
-                value="video_local"
-                checked={curVideoType === 'video_local'}
-                onChange={() => setCurVideoType('video_local')}
-              />
-              {locale.localVideo}
-            </label>
-          ) : null}
+        <div className="rich-editor-video-type" role="radiogroup" aria-label={locale.insertVideo}>
+          <label>
+            <input
+              type="radio"
+              name="rich-editor-video-type"
+              value="video_local"
+              checked={curVideoType === 'video_local'}
+              onChange={() => setCurVideoType('video_local')}
+            />
+            <Icon name="video" />
+            {locale.localVideo}
+          </label>
           <label>
             <input
               type="radio"
@@ -242,6 +240,7 @@ export const EditorModals = forwardRef<EditorModalsHandle, EditorModalsProps>(fu
               checked={curVideoType === 'video_link'}
               onChange={() => setCurVideoType('video_link')}
             />
+            <Icon name="link" />
             {locale.videoLink}
           </label>
         </div>
