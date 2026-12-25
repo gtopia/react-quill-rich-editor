@@ -33,7 +33,7 @@ function Demo() {
         <div className="demo-wrap demo-header-inner">
           <div className="demo-brand">
             <span className="demo-brand-mark" aria-hidden="true">R</span>
-            <span>rich-editor</span>
+            <span>react-quill-rich-editor</span>
             <span className="demo-version">Quill 1.3.7</span>
           </div>
           <nav className="demo-nav" aria-label="demo controls">
@@ -96,7 +96,7 @@ function Demo() {
             locale={LOCALE_MAP[locale]}
             imageDrop
             placeholder={LOCALE_MAP[locale].placeholder}
-            onError={(message) => console.warn('[rich-editor]', message)}
+            onError={(message) => console.warn('[react-quill-rich-editor]', message)}
           />
         </section>
 

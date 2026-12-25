@@ -1,4 +1,4 @@
-# rich-editor
+# react-quill-rich-editor
 
 [English](./README.en.md) | 简体中文
 
@@ -11,15 +11,17 @@
 ## 安装
 
 ```bash
-npm install rich-editor quill@1.3.7
+npm install react-quill-rich-editor
 ```
+
+`quill@1.3.7` 已作为精确版本写入本包的 `dependencies`，安装时会自动安装，无需手动指定；若宿主项目也依赖 `quill`，请保持同一版本以避免重复安装。
 
 ## 基本使用
 
 ```tsx
 import { useState } from 'react';
-import RichEditor from 'rich-editor';
-import 'rich-editor/style.css';
+import RichEditor from 'react-quill-rich-editor';
+import 'react-quill-rich-editor/style.css';
 
 export function App() {
   const [html, setHtml] = useState('<p>Hello</p>');
@@ -242,7 +244,7 @@ export function App() {
 ### 多语言与弹窗挂载节点
 
 ```tsx
-import RichEditor, { enUS, zhTW } from 'rich-editor';
+import RichEditor, { enUS, zhTW } from 'react-quill-rich-editor';
 
 <RichEditor locale={enUS} placeholder="Start writing..." />;
 <RichEditor locale={zhTW} />;
@@ -351,7 +353,7 @@ import RichEditor, { enUS, zhTW } from 'rich-editor';
 
 ```tsx
 import { useRef } from 'react';
-import RichEditor, { type RichEditorRef } from 'rich-editor';
+import RichEditor, { type RichEditorRef } from 'react-quill-rich-editor';
 
 function Example() {
   const editorRef = useRef<RichEditorRef>(null);
@@ -441,14 +443,14 @@ interface InsertAttachmentInfo {
 ### 导出
 
 ```ts
-import RichEditor, { Quill, zhCN, zhTW, enUS } from 'rich-editor';
+import RichEditor, { Quill, zhCN, zhTW, enUS } from 'react-quill-rich-editor';
 import type {
   RichEditorProps, RichEditorRef, RichEditorLocale, EmojiLanguage, ToolbarItem, Placement,
   EditorInstance, EditorRange, EditorSource,
   EmojiItem, CustomEmojiGroup, CustomLinkConfig, CustomInsertValueConfig,
   CustomInsertValueOption, InsertImageInfo, InsertVideoInfo,
   InsertAttachmentInfo, InsertCallback, UnprivilegedEditor,
-} from 'rich-editor';
+} from 'react-quill-rich-editor';
 ```
 
 ## 依赖策略

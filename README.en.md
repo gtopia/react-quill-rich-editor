@@ -1,4 +1,4 @@
-# rich-editor
+# react-quill-rich-editor
 
 English | [简体中文](./README.md)
 
@@ -11,15 +11,17 @@ Use this editor when content requires richer formatting and media capabilities t
 ## Installation
 
 ```bash
-npm install rich-editor quill@1.3.7
+npm install react-quill-rich-editor
 ```
+
+`quill@1.3.7` is pinned in this package's `dependencies` and installed automatically; no manual install is needed. If your application also declares `quill`, keep it on the same version to avoid duplicate copies.
 
 ## Basic Usage
 
 ```tsx
 import { useState } from 'react';
-import RichEditor from 'rich-editor';
-import 'rich-editor/style.css';
+import RichEditor from 'react-quill-rich-editor';
+import 'react-quill-rich-editor/style.css';
 
 export function App() {
   const [html, setHtml] = useState('<p>Hello</p>');
@@ -242,7 +244,7 @@ Attachments are inserted as links with `data-ql-link-type="attachment"`, `downlo
 ### Localization and Popup Container
 
 ```tsx
-import RichEditor, { enUS, zhTW } from 'rich-editor';
+import RichEditor, { enUS, zhTW } from 'react-quill-rich-editor';
 
 <RichEditor locale={enUS} placeholder="Start writing..." />;
 <RichEditor locale={zhTW} />;
@@ -351,7 +353,7 @@ Access `RichEditorRef` through `ref`:
 
 ```tsx
 import { useRef } from 'react';
-import RichEditor, { type RichEditorRef } from 'rich-editor';
+import RichEditor, { type RichEditorRef } from 'react-quill-rich-editor';
 
 function Example() {
   const editorRef = useRef<RichEditorRef>(null);
@@ -441,14 +443,14 @@ interface InsertAttachmentInfo {
 ### Exports
 
 ```ts
-import RichEditor, { Quill, zhCN, zhTW, enUS } from 'rich-editor';
+import RichEditor, { Quill, zhCN, zhTW, enUS } from 'react-quill-rich-editor';
 import type {
   RichEditorProps, RichEditorRef, RichEditorLocale, EmojiLanguage, ToolbarItem, Placement,
   EditorInstance, EditorRange, EditorSource,
   EmojiItem, CustomEmojiGroup, CustomLinkConfig, CustomInsertValueConfig,
   CustomInsertValueOption, InsertImageInfo, InsertVideoInfo,
   InsertAttachmentInfo, InsertCallback, UnprivilegedEditor,
-} from 'rich-editor';
+} from 'react-quill-rich-editor';
 ```
 
 ## Dependency Policy
