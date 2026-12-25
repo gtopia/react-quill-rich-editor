@@ -27,6 +27,9 @@ export type IconName =
   | 'indent-increase'
   | 'indent-decrease'
   | 'direction'
+  | 'header'
+  | 'font'
+  | 'code'
   | 'video'
   | 'transfer'
   | 'close'
@@ -136,6 +139,9 @@ const PATHS: Record<IconName, React.ReactNode> = {
   'indent-increase': <path d="M21 12H11M21 18H11M21 6H11M3 8l4 4-4 4" />,
   'indent-decrease': <path d="M21 12H11M21 18H11M21 6H11M7 8l-4 4 4 4" />,
   direction: <path d="M4 6h16M4 12h11M4 18h16M16 9l3 3-3 3" />,
+  header: <path d="M4 5v14M12 5v14M4 12h8M16 7h4M18 7v12" />,
+  font: <path d="M3 19 9 5l6 14M5 14h8M15 19h6M18 12v7" />,
+  code: <path d="m9 8-4 4 4 4M15 8l4 4-4 4M13 6l-2 12" />,
   video: (
     <>
       <rect x="3" y="6" width="13" height="12" rx="2" />

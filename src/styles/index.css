@@ -224,6 +224,8 @@
 .ql-editor .ql-video.ql-align-right { margin: 0 0 0 auto; }
 
 .ql-editor .ql-direction-rtl { direction: rtl; text-align: inherit; }
+.ql-editor .ql-font-serif { font-family: Georgia, Times New Roman, serif; }
+.ql-editor .ql-font-monospace { font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace; }
 .ql-editor .ql-align-center { text-align: center; }
 .ql-editor .ql-align-justify { text-align: justify; }
 .ql-editor .ql-align-right { text-align: right; }
@@ -575,6 +577,34 @@
 .rich-editor-size-item.active {
   color: var(--re-primary);
   font-weight: 600;
+}
+
+.rich-editor-option-list {
+  padding: 6px 0;
+  min-width: 128px;
+}
+
+.rich-editor-option-item {
+  display: block;
+  width: 100%;
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--re-text);
+  cursor: pointer;
+}
+
+.rich-editor-option-item:hover {
+  background: var(--re-hover);
+}
+
+.rich-editor-option-item.active {
+  color: var(--re-primary);
+  font-weight: 600;
+  background: rgba(51, 126, 255, 0.06);
 }
 
 .rich-editor-color-grid {

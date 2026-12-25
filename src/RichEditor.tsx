@@ -117,7 +117,16 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
     customInsertAttachment,
     videoTagAttrs,
   });
-  const { formatColor, formatBackground, formatFontSize, getCurrentSize } = useFormatters(getEditor);
+  const {
+    formatColor,
+    formatBackground,
+    formatFontSize,
+    formatHeader,
+    formatFont,
+    getCurrentSize,
+    getCurrentHeader,
+    getCurrentFont,
+  } = useFormatters(getEditor);
 
   const handleLinkSubmit = useCallback(
     (url: string) => {
@@ -222,8 +231,12 @@ export const RichEditor = forwardRef<RichEditorRef, RichEditorProps>(function Ri
           onFormatColor={formatColor}
           onFormatBackground={formatBackground}
           onFormatSize={formatFontSize}
+          onFormatHeader={formatHeader}
+          onFormatFont={formatFont}
           onInsertValue={baseHandlers.customInsertValue}
           getCurrentSize={getCurrentSize}
+          getCurrentHeader={getCurrentHeader}
+          getCurrentFont={getCurrentFont}
           onSaveSelectionFormat={saveSelectionFormat}
           onUnsaveSelectionFormat={unsaveSelectionFormat}
         />

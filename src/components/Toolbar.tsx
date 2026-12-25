@@ -130,6 +130,9 @@ const ICON_BY_NAME: Record<string, IconName> = {
   strike: 'strike',
   blockquote: 'blockquote',
   'code-block': 'code-block',
+  code: 'code',
+  header: 'header',
+  font: 'font',
   video: 'video',
 };
 
@@ -159,8 +162,12 @@ export interface ToolbarProps {
   onFormatColor: (color: string) => void;
   onFormatBackground: (color: string) => void;
   onFormatSize: (size: string) => void;
+  onFormatHeader: (header: string) => void;
+  onFormatFont: (font: string) => void;
   onInsertValue: (value: string) => void;
   getCurrentSize: () => string | null;
+  getCurrentHeader: () => string;
+  getCurrentFont: () => string;
   onSaveSelectionFormat: () => void;
   onUnsaveSelectionFormat: () => void;
 }
@@ -255,14 +262,20 @@ export const Toolbar = React.memo(function Toolbar({
   onFormatColor,
   onFormatBackground,
   onFormatSize,
+  onFormatHeader,
+  onFormatFont,
   onInsertValue,
   getCurrentSize,
+  getCurrentHeader,
+  getCurrentFont,
   onSaveSelectionFormat,
   onUnsaveSelectionFormat,
 }: ToolbarProps) {
   // One shared popover state keeps panels mutually exclusive and closes them on selection.
   const [openPopover, setOpenPopover] = useState<string | null>(null);
   const [curSize, setCurSize] = useState<string | null>(null);
+  const [curHeader, setCurHeader] = useState('');
+  const [curFont, setCurFont] = useState('');
   const [ivSearchValue, setIvSearchValue] = useState('');
 
   const closePopover = () => {
@@ -274,8 +287,13 @@ export const Toolbar = React.memo(function Toolbar({
     open: openPopover === key,
     onOpenChange: (open: boolean) => {
       setOpenPopover(open ? key : null);
-      if (open) setCurSize(getCurrentSize());
-      else setIvSearchValue('');
+      if (open) {
+        setCurSize(getCurrentSize());
+        setCurHeader(getCurrentHeader());
+        setCurFont(getCurrentFont());
+      } else {
+        setIvSearchValue('');
+      }
     },
   });
 
@@ -298,6 +316,20 @@ export const Toolbar = React.memo(function Toolbar({
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-size]');
     if (!target) return;
     onFormatSize(target.dataset.size!);
+    closePopover();
+  };
+
+  const handleHeaderClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-header]');
+    if (!target) return;
+    onFormatHeader(target.dataset.header!);
+    closePopover();
+  };
+
+  const handleFontClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-font]');
+    if (!target) return;
+    onFormatFont(target.dataset.font!);
     closePopover();
   };
 
@@ -421,6 +453,7 @@ export const Toolbar = React.memo(function Toolbar({
       case 'strike':
       case 'blockquote':
       case 'code-block':
+      case 'code':
       case 'image':
       case 'attachment':
       case 'video': {
@@ -433,6 +466,7 @@ export const Toolbar = React.memo(function Toolbar({
           strike: locale.strike,
           blockquote: locale.blockquote,
           'code-block': locale.codeBlock,
+          code: locale.inlineCode,
           image: locale.insertPicture,
           attachment: locale.insertAttachment,
           video: locale.insertVideo,
@@ -591,6 +625,98 @@ export const Toolbar = React.memo(function Toolbar({
               <div className="rich-editor-item">
                 <div className="rich-editor-action" aria-label={locale.backgroundColor}>
                   <Icon name="background" />
+                </div>
+              </div>
+            </Tooltip>
+          </Popover>
+        );
+      }
+      case 'header': {
+        const headers: string[] = Array.isArray(value) && value.length ? value.map(String) : ['', '1', '2', '3'];
+        const headerLabel = (header: string) => {
+          if (header === '') return locale.normalText;
+          if (header === '1') return locale.heading1;
+          if (header === '2') return locale.heading2;
+          if (header === '3') return locale.heading3;
+          return `${locale.header} ${header}`;
+        };
+        return (
+          <Popover
+            key={key}
+            content={
+              <div className="rich-editor-option-list" onClick={handleHeaderClick}>
+                {headers.map((header, index) => (
+                  <button
+                    type="button"
+                    key={`header_${index}`}
+                    className={cx('rich-editor-option-item', header === curHeader && 'active')}
+                    data-header={header}
+                  >
+                    {headerLabel(header)}
+                  </button>
+                ))}
+              </div>
+            }
+            className="rich-editor-header-popover"
+            placement={popoverPlacement}
+            getPopupContainer={getPopupContainer}
+            {...popoverProps(key)}
+          >
+            <Tooltip
+              title={locale.header}
+              placement={tooltipPlacement}
+              getPopupContainer={getPopupContainer}
+              disabled={openPopover === key}
+            >
+              <div className="rich-editor-item">
+                <div className="rich-editor-action" aria-label={locale.header}>
+                  <Icon name="header" />
+                </div>
+              </div>
+            </Tooltip>
+          </Popover>
+        );
+      }
+      case 'font': {
+        const fonts: string[] = Array.isArray(value) && value.length ? value.map(String) : ['', 'serif', 'monospace'];
+        const fontLabel = (font: string) => {
+          if (font === '') return locale.defaultFont;
+          if (font === 'serif') return locale.fontSerif;
+          if (font === 'monospace') return locale.fontMonospace;
+          return font;
+        };
+        return (
+          <Popover
+            key={key}
+            content={
+              <div className="rich-editor-option-list" onClick={handleFontClick}>
+                {fonts.map((font, index) => (
+                  <button
+                    type="button"
+                    key={`font_${index}`}
+                    className={cx('rich-editor-option-item', font === curFont && 'active')}
+                    data-font={font}
+                    style={{ fontFamily: font || undefined }}
+                  >
+                    {fontLabel(font)}
+                  </button>
+                ))}
+              </div>
+            }
+            className="rich-editor-font-popover"
+            placement={popoverPlacement}
+            getPopupContainer={getPopupContainer}
+            {...popoverProps(key)}
+          >
+            <Tooltip
+              title={locale.fontFamily}
+              placement={tooltipPlacement}
+              getPopupContainer={getPopupContainer}
+              disabled={openPopover === key}
+            >
+              <div className="rich-editor-item">
+                <div className="rich-editor-action" aria-label={locale.fontFamily}>
+                  <Icon name="font" />
                 </div>
               </div>
             </Tooltip>

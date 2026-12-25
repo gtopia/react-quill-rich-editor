@@ -351,7 +351,8 @@ import RichEditor, { enUS, zhTW } from 'react-quill-rich-editor';
 | 工具栏项 | 说明 |
 | --- | --- |
 | `'link'` | 插入 / 编辑超链接 |
-| `'bold'` / `'italic'` / `'underline'` / `'strike'` | 粗体 / 斜体 / 下划线 / 删除线 |
+| `'bold'` / `'italic'` / `'underline'` / `'strike'` / `'code'` | 粗体 / 斜体 / 下划线 / 删除线 / 行内代码 |
+| `'header'` / `'font'` | 标题 / 字体，可写成 `{ header: ['1', '2', '3'] }`、`{ font: ['serif', 'monospace'] }` 定制选项 |
 | `'color'` / `'background'` | 文字颜色 / 背景色，可写成 `{ color: ['#000', '#f00'] }`、`{ background: [...] }` 定制色板 |
 | `'size'` | 字号，可写成 `{ size: ['32px', '16px', '14px'] }` 定制字号列表 |
 | `{ align: '' \| 'center' \| 'right' \| 'justify' }` | 左对齐 / 居中 / 右对齐 / 两端对齐 |

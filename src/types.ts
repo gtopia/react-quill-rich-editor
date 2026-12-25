@@ -88,6 +88,8 @@ export type ToolbarItem =
   | { size: string[] }
   | { color: string[] }
   | { background: string[] }
+  | { header: (string | number)[] }
+  | { font: string[] }
   | Record<string, unknown>;
 
 export interface UnprivilegedEditor {

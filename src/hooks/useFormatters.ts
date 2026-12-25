@@ -16,6 +16,18 @@ export function useFormatters(getEditor: () => EditorEngine) {
   const formatColor = useCallback((color: string) => applyFormat('color', color), [applyFormat]);
   const formatBackground = useCallback((color: string) => applyFormat('background', color), [applyFormat]);
   const formatFontSize = useCallback((size: string) => applyFormat('customAttr', { fontSize: size }), [applyFormat]);
+  const formatHeader = useCallback((header: string) => applyFormat('header', header || false), [applyFormat]);
+  const formatFont = useCallback((font: string) => applyFormat('font', font || false), [applyFormat]);
+
+  const getCurrentFormat = useCallback(
+    (name: 'header' | 'font'): string => {
+      const value = getEditor()?.getFormat()?.[name];
+      return typeof value === 'string' ? value : '';
+    },
+    [getEditor],
+  );
+  const getCurrentHeader = useCallback(() => getCurrentFormat('header'), [getCurrentFormat]);
+  const getCurrentFont = useCallback(() => getCurrentFormat('font'), [getCurrentFormat]);
 
   const getCurrentSize = useCallback((): string | null => {
     const quill = getEditor();
@@ -32,5 +44,14 @@ export function useFormatters(getEditor: () => EditorEngine) {
     return null;
   }, [getEditor]);
 
-  return { formatColor, formatBackground, formatFontSize, getCurrentSize };
+  return {
+    formatColor,
+    formatBackground,
+    formatFontSize,
+    formatHeader,
+    formatFont,
+    getCurrentSize,
+    getCurrentHeader,
+    getCurrentFont,
+  };
 }

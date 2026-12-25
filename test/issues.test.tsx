@@ -292,6 +292,36 @@ describe('popover and modal close behavior', () => {
     const { container } = render(<RichEditor toolbar={[['attachment']]} />);
     fireEvent.click(container.querySelector('button.ql-attachment') as HTMLElement);
     expect(screen.getByText('选择本地文件').closest('button')).toBeDisabled();
+  it('supports Quill header, font, inline code and text direction formats', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(
+      <RichEditor
+        ref={ref}
+        defaultValue="<p>Hello</p>"
+        toolbar={[[{ header: ['1', '2'] }], ['font'], ['code'], [{ direction: 'rtl' }]]}
+      />,
+    );
+    const quill = ref.current!.getEditor();
+    quill.setSelection(0, 5);
+
+    fireEvent.click(container.querySelector('[aria-label="标题"]') as HTMLElement);
+    fireEvent.click(document.querySelector('[data-header="2"]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-header-popover')).not.toBeInTheDocument();
+    expect(quill.root.innerHTML).toContain('<h2');
+
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('[aria-label="字体"]') as HTMLElement);
+    fireEvent.click(document.querySelector('[data-font="serif"]') as HTMLElement);
+    expect(document.querySelector('.rich-editor-font-popover')).not.toBeInTheDocument();
+    expect(quill.root.innerHTML).toContain('ql-font-serif');
+
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('button.ql-code') as HTMLElement);
+    expect(quill.getFormat(0, 5).code).toBe(true);
+
+    quill.setSelection(0, 5);
+    fireEvent.click(container.querySelector('button.ql-direction') as HTMLElement);
+    expect(quill.getFormat(0, 5).direction).toBe('rtl');
   });
 
   it('does not duplicate the custom link tooltip with a native title', () => {

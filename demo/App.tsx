@@ -59,15 +59,22 @@ const TOOLBAR_DROP: ToolbarItem[][] = [['image', 'bold', 'clean']];
 const TOOLBAR_LITE: ToolbarItem[][] = [['bold', 'italic'], ['emoji']];
 
 const TOOLBAR_FULL: ToolbarItem[][] = [
-  ['link', 'bold', 'italic', 'underline', 'strike'],
-  ['size'],
-  ['color'],
+  ['link', 'bold', 'italic', 'underline'],
+  ['color', 'background'],
   [{ align: '' }, { align: 'center' }, { align: 'right' }, { align: 'justify' }],
+  ['size'],
   [{ list: 'ordered' }, { list: 'bullet' }],
+  ['emoji'],
+  ['image', 'attachment'],
+  ['video'],
+  ['strike'],
+  ['blockquote'],
+  ['code-block'],
   [{ script: 'sub' }, { script: 'super' }],
   [{ indent: '-1' }, { indent: '+1' }],
-  ['blockquote', 'code-block'],
-  ['emoji', 'image', 'video', 'attachment'],
+  [{ direction: 'rtl' }],
+  [{ header: ['1', '2', '3'] }],
+  ['font', 'code'],
   ['clean', 'formatPainter'],
 ];
 
@@ -543,18 +550,25 @@ export function App() {
           <Example
             id="full"
             title="完整版"
-            description="展示全部内置工具栏分组，包括对齐、列表、上下标、缩进、引用、代码块、图片、视频、附件与格式刷。"
+            description="展示全部内置工具栏分组，涵盖文字颜色、背景色、文字方向、标题、字体、行内代码、媒体与附件，以及格式刷。视频与附件均支持本地文件或链接插入。"
             code={`<RichEditor
   toolbar={[
-    ['link', 'bold', 'italic', 'underline', 'strike'],
-    ['size'],
-    ['color'],
+    ['link', 'bold', 'italic', 'underline'],
+    ['color', 'background'],
     [{ align: '' }, { align: 'center' }, { align: 'right' }, { align: 'justify' }],
+    ['size'],
     [{ list: 'ordered' }, { list: 'bullet' }],
+    ['emoji'],
+    ['image', 'attachment'],
+    ['video'],
+    ['strike'],
+    ['blockquote'],
+    ['code-block'],
     [{ script: 'sub' }, { script: 'super' }],
     [{ indent: '-1' }, { indent: '+1' }],
-    ['blockquote', 'code-block'],
-    ['emoji', 'image', 'video', 'attachment'],
+    [{ direction: 'rtl' }],
+    [{ header: ['1', '2', '3'] }],
+    ['font', 'code'],
     ['clean', 'formatPainter'],
   ]}
 />`}

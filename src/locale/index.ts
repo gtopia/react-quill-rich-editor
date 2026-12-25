@@ -50,6 +50,16 @@ export interface RichEditorLocale {
   alignRight: string;
   alignLeft: string;
   fontColor: string;
+  header: string;
+  normalText: string;
+  heading1: string;
+  heading2: string;
+  heading3: string;
+  fontFamily: string;
+  defaultFont: string;
+  fontSerif: string;
+  fontMonospace: string;
+  inlineCode: string;
   underline: string;
   italic: string;
   bold: string;

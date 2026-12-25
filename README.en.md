@@ -351,7 +351,8 @@ The default locale is `zhCN`; `zhTW` and `enUS` are also exported. Popovers and 
 | Item | Description |
 | --- | --- |
 | `'link'` | Insert / edit hyperlink |
-| `'bold'` / `'italic'` / `'underline'` / `'strike'` | Bold / italic / underline / strikethrough |
+| `'bold'` / `'italic'` / `'underline'` / `'strike'` / `'code'` | Bold / italic / underline / strikethrough / inline code |
+| `'header'` / `'font'` | Heading / font family; customize with `{ header: ['1', '2', '3'] }` or `{ font: ['serif', 'monospace'] }` |
 | `'color'` / `'background'` | Text color / background color; customize with `{ color: ['#000', '#f00'] }` or `{ background: [...] }` |
 | `'size'` | Font size; customize with `{ size: ['32px', '16px', '14px'] }` |
 | `{ align: '' \| 'center' \| 'right' \| 'justify' }` | Align left / center / right / justify |
