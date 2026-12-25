@@ -21,6 +21,8 @@
 
 ---
 
+[Live Demo (GitHub Pages)](https://gtopia.github.io/react-quill-rich-editor/)
+
 ## When to Use
 
 Use this editor when content requires richer formatting and media capabilities than a plain textarea: typography, emoji, images, videos, attachments, links, and more.

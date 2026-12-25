@@ -21,6 +21,8 @@
 
 ---
 
+[在线示例（GitHub Pages）](https://gtopia.github.io/react-quill-rich-editor/)
+
 ## 何时使用
 
 当需要对信息内容及内容格式有更复杂的要求（富文本排版、表情、图片、视频、附件、超链接等）时，使用本组件进行内容编辑。
