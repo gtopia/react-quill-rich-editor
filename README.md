@@ -9,6 +9,8 @@
   内置表情、图片、视频、附件、格式刷与拖拽上传，开箱即用
 </p>
 
+[![CI](https://github.com/gtopia/react-quill-rich-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/gtopia/react-quill-rich-editor/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/gtopia/react-quill-rich-editor/graph/badge.svg)](https://codecov.io/gh/gtopia/react-quill-rich-editor)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![React 18+](https://img.shields.io/badge/React-18%2B-61DAFB.svg?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6.svg?logo=typescript&logoColor=white)](tsconfig.json)
@@ -483,6 +485,7 @@ npm run dev        # 启动本地演示页 (http://127.0.0.1:5173)
 npm run build      # 产出 dist/index.js (ESM)、dist/index.cjs (CJS)、dist/index.d.ts、dist/style.css
 npm run typecheck  # TypeScript 严格类型检查
 npm run test       # Vitest + Testing Library
+npm run test:coverage  # 生成文本与 lcov 覆盖率报告
 npm run lint       # ESLint 10 + typescript-eslint
 ```
 
