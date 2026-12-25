@@ -146,10 +146,14 @@ export const EditorModals = forwardRef<EditorModalsHandle, EditorModalsProps>(fu
         destroyOnClose
         getPopupContainer={getPopupContainer}
       >
-        <div className="rich-editor-modal-field">
-          <label htmlFor="rich-editor-link-input">{locale.HyperlinkAddress}</label>
-          <input id="rich-editor-link-input" ref={linkInputRef} defaultValue={defaultInputLink} />
-        </div>
+        <input
+          id="rich-editor-link-input"
+          ref={linkInputRef}
+          className="rich-editor-modal-input"
+          defaultValue={defaultInputLink}
+          placeholder={locale.HyperlinkAddress}
+          aria-label={locale.HyperlinkAddress}
+        />
         {insertLinkTip ? <div className="rich-editor-modal-tip">{insertLinkTip}</div> : null}
       </Modal>
 
@@ -271,9 +275,10 @@ export const EditorModals = forwardRef<EditorModalsHandle, EditorModalsProps>(fu
         ) : (
           <input
             ref={videoInputRef}
-            className="rich-editor-video-url-input"
+            className="rich-editor-modal-input rich-editor-video-url-input"
             type="text"
             placeholder={locale.PleaseEnterTheVideolinkURL}
+            aria-label={locale.PleaseEnterTheVideolinkURL}
           />
         )}
       </Modal>

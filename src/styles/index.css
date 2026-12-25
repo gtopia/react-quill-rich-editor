@@ -466,8 +466,7 @@
 .rich-editor-action:focus-visible,
 .rich-editor-btn:focus-visible,
 .rich-editor-modal button:focus-visible,
-.rich-editor-popover button:focus-visible,
-.rich-editor-popover input:focus-visible {
+.rich-editor-popover button:focus-visible {
   outline: 2px solid rgba(51, 126, 255, 0.45);
   outline-offset: 1px;
 }
@@ -880,19 +879,7 @@
   background: var(--re-surface-subtle);
 }
 
-.rich-editor-modal-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.rich-editor-modal-field label {
-  flex: none;
-  font-size: 14px;
-  color: var(--re-text);
-}
-
-.rich-editor-modal-field input,
+.rich-editor-modal-input,
 .rich-editor-video-url-input {
   width: 100%;
   height: 34px;
@@ -904,10 +891,23 @@
   box-sizing: border-box;
 }
 
-.rich-editor-modal-field input:focus,
+.rich-editor-modal-input::placeholder,
+.rich-editor-video-url-input::placeholder {
+  color: var(--re-text-muted);
+}
+
+.rich-editor-popover input,
+.rich-editor-modal-input,
+.rich-editor-video-url-input {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.rich-editor-popover input:focus,
+.rich-editor-modal-input:focus,
 .rich-editor-video-url-input:focus {
-  outline: 2px solid rgba(51, 126, 255, 0.25);
   border-color: var(--re-primary);
+  outline: none;
 }
 
 .rich-editor-modal-tip {

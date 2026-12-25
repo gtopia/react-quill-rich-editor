@@ -353,6 +353,7 @@ export const Toolbar = React.memo(function Toolbar({
                 type="text"
                 value={ivSearchValue}
                 placeholder={config.searchPlaceholder || locale.enterKeyWordPlease}
+                aria-label={config.searchPlaceholder || locale.enterKeyWordPlease}
                 onChange={(e) => setIvSearchValue(e.target.value)}
               />
               {ivSearchValue ? (

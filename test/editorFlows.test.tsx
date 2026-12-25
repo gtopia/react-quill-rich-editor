@@ -27,6 +27,42 @@ describe('editor flows after composition refactor', () => {
     expect((document.querySelector('#rich-editor-link-input') as HTMLInputElement).value).toBe('https://');
   });
 
+  it('keeps the link dialog input accessible without a redundant visible label', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(<RichEditor ref={ref} defaultValue="<p>Hello</p>" />);
+    const quill = ref.current!.getEditor();
+    quill.setSelection(0, 5);
+
+    fireEvent.click(container.querySelector('button.ql-link') as HTMLElement);
+    const modal = document.querySelector('.rich-editor-link-modal') as HTMLElement;
+    const input = modal.querySelector('#rich-editor-link-input') as HTMLInputElement;
+
+    expect(modal.querySelector('label')).toBeNull();
+    expect(input).toHaveAccessibleName('超链接地址');
+    expect(input).toHaveAttribute('placeholder', '超链接地址');
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('插入超链接');
+  });
+
+  it('opens the edit link dialog without a redundant label and keeps the existing URL', () => {
+    const ref = createRef<RichEditorRef>();
+    const { container } = render(
+      <RichEditor ref={ref} defaultValue='<p><a href="https://example.com">Hello</a></p>' />,
+    );
+    const quill = ref.current!.getEditor();
+    act(() => {
+      quill.setSelection(0, 0, 'user');
+    });
+
+    fireEvent.click(container.querySelector('a.ql-action') as HTMLElement);
+    const modal = document.querySelector('.rich-editor-link-modal') as HTMLElement;
+    const input = modal.querySelector('#rich-editor-link-input') as HTMLInputElement;
+
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('编辑超链接');
+    expect(modal.querySelector('label')).toBeNull();
+    expect(input.value).toBe('https://example.com');
+    expect(input).toHaveAccessibleName('超链接地址');
+  });
+
   it('submits a video URL from the video modal', () => {
     const ref = createRef<RichEditorRef>();
     const { container } = render(<RichEditor ref={ref} toolbar={[['video']]} />);
@@ -34,6 +70,7 @@ describe('editor flows after composition refactor', () => {
 
     fireEvent.click(container.querySelector('button.ql-video') as HTMLElement);
     const input = document.querySelector('.rich-editor-video-url-input') as HTMLInputElement;
+    expect(input).toHaveAccessibleName('请输入视频链接URL');
     fireEvent.change(input, { target: { value: 'https://example.com/v.mp4' } });
     fireEvent.click(screen.getByText('确定'));
 
