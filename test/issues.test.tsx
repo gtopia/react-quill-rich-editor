@@ -293,6 +293,18 @@ describe('popover and modal close behavior', () => {
     fireEvent.click(container.querySelector('button.ql-attachment') as HTMLElement);
     expect(screen.getByText('选择本地文件').closest('button')).toBeDisabled();
   });
+
+  it('does not duplicate the custom link tooltip with a native title', () => {
+    const { container } = render(
+      <RichEditor
+        toolbar={[['customLink']]}
+        customLink={{ customLink: { title: '跳转到示例', url: 'https://example.com' } }}
+      />,
+    );
+    const button = container.querySelector('button.ql-customLinkEntry') as HTMLElement;
+    expect(button).toHaveAttribute('aria-label', '跳转到示例');
+    expect(button).not.toHaveAttribute('title');
+  });
 });
 
 describe('third-party license notice', () => {

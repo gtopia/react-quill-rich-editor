@@ -323,7 +323,6 @@ export const Toolbar = React.memo(function Toolbar({
         <button
           type="button"
           className={cx('rich-editor-action', `ql-${mType}Entry`, config?.className)}
-          title={config?.title}
           aria-label={config?.title ?? mType}
         >
           <Icon name="transfer" />
