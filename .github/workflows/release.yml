@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*.[0-9]*.[0-9]*'
+    tags-ignore:
+      - 'v*-*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Verify & Publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Upgrade npm CLI for Trusted Publishing
+        run: npm install -g npm@latest
+
+      - name: Refuse tags whose commit is not on main
+        run: |
+          git fetch origin main --quiet
+          TAG_COMMIT=$(git rev-parse "${GITHUB_REF_NAME}^{commit}")
+          git merge-base --is-ancestor "$TAG_COMMIT" origin/main \
+            || { echo "::error::Tag commit is not on main; refusing to release" >&2; exit 1; }
+
+      - name: Verify tag matches package.json
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          [ "$PKG_VERSION" = "$TAG_VERSION" ] \
+            || { echo "::error::Tag version $TAG_VERSION != package.json $PKG_VERSION" >&2; exit 1; }
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck, lint, test & build
+        run: npm run typecheck && npm run lint && npm run test && npm run build
+
+      - name: Pack tarball
+        run: npm pack
+
+      - name: Check whether npm version already exists
+        id: npm_check
+        run: |
+          if npm view "react-quill-rich-editor@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to npm
+        if: steps.npm_check.outputs.exists == 'false'
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # Trusted Publishing (OIDC) needs no token; NPM_TOKEN is an optional fallback.
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" >> "$HOME/.npmrc"
+          fi
+          npm publish --access public
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists, skipping."
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              --title "$GITHUB_REF_NAME" \
+              --generate-notes \
+              --verify-tag \
+              react-quill-rich-editor-*.tgz
+          fi
